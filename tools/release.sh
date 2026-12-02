@@ -46,4 +46,4 @@ cp "${PARTS[@]}" docs/firmware/
 # Only the version line, so the file keeps its layout
 sed -i "s/^\(  \"version\": \"\)[^\"]*\"/\1$VERSION\"/" docs/manifest.json
 grep -q "\"version\": \"$VERSION\"" docs/manifest.json || { echo "version not set in docs/manifest.json"; exit 1; }
-echo "docs/firmware: $VERSION, build $(strings "$OUT/esp32fdm.bin" | sed -n 's/^FWBUILD=//p' | head -1)"
+echo "docs/firmware: $VERSION, build $(strings "$OUT/esp32fdm.bin" | sed -n 's/^<FWBUILD=//p' | head -1)"
