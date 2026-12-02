@@ -4,415 +4,395 @@ msgstr ""
 "Language: ru\n"
 "X-Native-Name: Русский\n"
 
-#: main/bedlevel.c:667
+#: main/bedlevel.c:669
 msgid "Probing already in progress"
 msgstr "Карта стола уже снимается"
 
-#: main/bedlevel.c:673
+#: main/bedlevel.c:675
 msgid "Cannot probe while printing"
 msgstr "Нельзя снимать карту во время печати"
 
-#: main/bedlevel.c:684 main/cold_pull.c:178 main/filament.c:158
+#: main/bedlevel.c:686 main/cold_pull.c:178 main/filament.c:158
 msgid "The printer must be connected and idle."
 msgstr "Принтер должен быть подключён и свободен."
 
-#: main/bedlevel.c:687
+#: main/bedlevel.c:689
 msgid "Choose the mesh for printing in the bed configuration."
 msgstr "Выберите карту для печати в настройках стола."
 
-#: main/bedlevel.c:688 main/cold_pull.c:194 main/filament.c:181
+#: main/bedlevel.c:690 main/cold_pull.c:194 main/filament.c:181
 msgid "Could not start, try again."
 msgstr "Не удалось начать, попробуйте ещё раз."
 
-#: main/bedlevel.c:697
+#: main/bedlevel.c:699
 msgid "Failed to start probe task"
 msgstr "Не удалось запустить снятие карты"
 
-#: main/bedlevel.c:763
+#: main/bedlevel.c:765
 msgid "G28 failed: %s"
 msgstr "Ошибка G28: %s"
 
-#: main/bedlevel.c:764
+#: main/bedlevel.c:766
 msgid "G29 failed: %s"
 msgstr "Ошибка G29: %s"
 
-#: main/bedlevel.c:765
+#: main/bedlevel.c:767
 msgid "Probing was stopped"
 msgstr "Снятие карты остановлено"
 
-#: main/bedlevel.c:766
+#: main/bedlevel.c:768
 msgid "Probing did not start"
 msgstr "Снятие карты не началось"
 
-#: main/bedlevel.c:767
+#: main/bedlevel.c:769
 msgid "Klipper did not save the mesh to profile %s"
 msgstr "Klipper не сохранил карту в профиль %s"
 
-#: main/bedlevel.c:769
+#: main/bedlevel.c:771
 msgid "Klipper has no new mesh"
 msgstr "В Klipper нет новой карты"
 
-#: main/bedlevel.c:769
+#: main/bedlevel.c:771
 msgid "No mesh found in G29 output"
 msgstr "В ответе на G29 нет карты стола"
 
-#: main/bedlevel.c:997 main/bedlevel.c:1386 main/httpd.c:926 main/print_page.c:78
+#: main/bedlevel.c:996 main/bedlevel.c:1359 main/httpd.c:926 main/print_page.c:78
 msgid "Bed Leveling"
 msgstr "Выравнивание стола"
 
-#: main/bedlevel.c:1009
+#: main/bedlevel.c:1008
 msgid "Prev"
 msgstr "Пред."
 
-#: main/bedlevel.c:1011
+#: main/bedlevel.c:1010
 msgid "Next"
 msgstr "След."
 
 #: main/bedlevel.c:1017
-msgid "Screw Adjustment"
-msgstr "Регулировка винтов"
-
-#: main/bedlevel.c:1019
-msgid "Tighten (CW)"
-msgstr "Затягивать (по часовой)"
-
-#: main/bedlevel.c:1020
-msgid "Loosen (CCW)"
-msgstr "Ослаблять (против часовой)"
-
-#: main/bedlevel.c:1026
 msgid "Bed Configuration"
 msgstr "Параметры стола"
 
-#: main/bedlevel.c:1027
+#: main/bedlevel.c:1018
 msgid "Bed width (mm):"
 msgstr "Ширина стола (мм):"
 
-#: main/bedlevel.c:1029
+#: main/bedlevel.c:1020
 msgid "Bed height (mm):"
 msgstr "Глубина стола (мм):"
 
-#: main/bedlevel.c:1031
+#: main/bedlevel.c:1022
 msgid "Screw spacing (mm):"
 msgstr "Расстояние между винтами (мм):"
 
-#: main/bedlevel.c:1033
+#: main/bedlevel.c:1024
 msgid "Screw pitch (mm/rot):"
 msgstr "Шаг резьбы винта (мм/об):"
 
-#: main/bedlevel.c:1036
+#: main/bedlevel.c:1027
 msgid "Clockwise:"
 msgstr "По часовой:"
 
-#: main/bedlevel.c:1038
+#: main/bedlevel.c:1029
 msgid "lowers the bed"
 msgstr "стол опускается"
 
-#: main/bedlevel.c:1039
+#: main/bedlevel.c:1030
 msgid "raises the bed"
 msgstr "стол поднимается"
 
-#: main/bedlevel.c:1041
+#: main/bedlevel.c:1032
 msgid "Turn in steps of:"
 msgstr "Шаг поворота:"
 
-#: main/bedlevel.c:1045
+#: main/bedlevel.c:1036
 msgid "1/3 for a knob with three lobes"
 msgstr "1/3 — для барашка с тремя лепестками"
 
-#: main/bedlevel.c:1046
+#: main/bedlevel.c:1037
 msgid "Origin (0,0) corner:"
 msgstr "Угол начала (0,0):"
 
-#: main/bedlevel.c:1048 main/bedlevel.c:1302
+#: main/bedlevel.c:1039
 msgid "Front-Left"
 msgstr "Передний левый"
 
-#: main/bedlevel.c:1049 main/bedlevel.c:1302
+#: main/bedlevel.c:1040
 msgid "Front-Right"
 msgstr "Передний правый"
 
-#: main/bedlevel.c:1050 main/bedlevel.c:1302
+#: main/bedlevel.c:1041
 msgid "Back-Left"
 msgstr "Задний левый"
 
-#: main/bedlevel.c:1051 main/bedlevel.c:1302
+#: main/bedlevel.c:1042
 msgid "Back-Right"
 msgstr "Задний правый"
 
-#: main/bedlevel.c:1054
+#: main/bedlevel.c:1045
 msgid "Probe at bed temperature:"
 msgstr "Снимать при температуре стола:"
 
-#: main/bedlevel.c:1056
+#: main/bedlevel.c:1047
 msgid "0 = cold"
 msgstr "0 = холодным"
 
-#: main/bedlevel.c:1057
+#: main/bedlevel.c:1048
 msgid "Mesh for printing:"
 msgstr "Карта для печати:"
 
-#: main/bedlevel.c:1059
+#: main/bedlevel.c:1051
 msgid "Screws (X,Y; X,Y; ...):"
 msgstr "Винты (X,Y; X,Y; ...):"
 
-#: main/bedlevel.c:1061
+#: main/bedlevel.c:1053
 msgid "Fixed supports (X,Y; ...):"
 msgstr "Жёсткие опоры (X,Y; ...):"
 
-#: main/bedlevel.c:1063
+#: main/bedlevel.c:1055
 msgid "Nozzle coordinates over each screw. Fixed supports cannot be turned: the screws are set to the line or plane through them. Without fixed supports the screws are set to their middle height."
 msgstr "Координаты сопла над каждым винтом. Жёсткие опоры не регулируются: винты подводятся к линии или плоскости через них. Без жёстких опор винты подводятся к их средней высоте."
 
-#: main/bedlevel.c:1067
+#: main/bedlevel.c:1058
+msgid "Marlin reports the mesh without coordinates: its points are taken to be in the middle of equal cells across the bed. Without screws entered, four in a square of the screw spacing around the bed centre."
+msgstr "Marlin присылает сетку без координат: её точки считаются в центрах равных клеток по всему столу. Если винты не указаны, их четыре, квадратом со стороной «расстояние между винтами» вокруг центра стола."
+
+#: main/bedlevel.c:1061
 msgid "Save Config"
 msgstr "Сохранить параметры"
 
-#: main/bedlevel.c:1113
+#: main/bedlevel.c:1112
 msgid "back"
 msgstr "сзади"
 
-#: main/bedlevel.c:1113
+#: main/bedlevel.c:1112
 msgid "front"
 msgstr "спереди"
 
-#: main/bedlevel.c:1114 main/print_page.c:191
+#: main/bedlevel.c:1113 main/print_page.c:191
 msgid "left"
 msgstr "слева"
 
-#: main/bedlevel.c:1114
+#: main/bedlevel.c:1113
 msgid "right"
 msgstr "справа"
 
-#: main/bedlevel.c:1115
+#: main/bedlevel.c:1114
 msgid "middle"
 msgstr "в середине"
 
-#: main/bedlevel.c:1155
+#: main/bedlevel.c:1167
 msgid "Excellent, nothing to do"
 msgstr "Отлично, ничего делать не надо"
 
-#: main/bedlevel.c:1155
+#: main/bedlevel.c:1167
 msgid "Will do: the mesh makes up for it"
 msgstr "Пойдёт: сетка это компенсирует"
 
-#: main/bedlevel.c:1156
+#: main/bedlevel.c:1168
 msgid "Needs leveling"
 msgstr "Нужно выровнять"
 
-#: main/bedlevel.c:1157
+#: main/bedlevel.c:1169
 msgid "Turn the screws"
 msgstr "Подкрутите винты"
 
-#: main/bedlevel.c:1158
+#: main/bedlevel.c:1170
 msgid "Fix the mechanics first"
 msgstr "Сначала механика"
 
-#: main/bedlevel.c:1161
+#: main/bedlevel.c:1175
 msgid "Unevenness without the tilt:"
 msgstr "Неровность без учёта наклона:"
 
-#: main/bedlevel.c:1161 main/bedlevel.c:1199 main/bedlevel.c:1222 main/bedlevel.c:1223
+#: main/bedlevel.c:1175 main/bedlevel.c:1219 main/bedlevel.c:1242 main/bedlevel.c:1243
 msgid "mm"
 msgstr "мм"
 
-#: main/bedlevel.c:1162
+#: main/bedlevel.c:1176
 msgid "Tilt:"
 msgstr "Наклон:"
 
-#: main/bedlevel.c:1163
+#: main/bedlevel.c:1177
 msgid "mm front to back"
 msgstr "мм спереди назад"
 
-#: main/bedlevel.c:1163
+#: main/bedlevel.c:1177
 msgid "mm left to right"
 msgstr "мм слева направо"
 
-#: main/bedlevel.c:1164
+#: main/bedlevel.c:1178
 msgid "too much: check the mechanics (wheels, carriage, supports)"
 msgstr "слишком много: проверьте механику (ролики, каретку, опоры)"
 
-#: main/bedlevel.c:1164
+#: main/bedlevel.c:1179
+msgid "the screws take it out"
+msgstr "убирается винтами"
+
+#: main/bedlevel.c:1179
 msgid "the mesh makes up for it"
 msgstr "сетка это компенсирует"
 
-#: main/bedlevel.c:1165
+#: main/bedlevel.c:1180
 msgid "The screws cannot change a tilt along the fixed supports."
 msgstr "Наклон вдоль жёстких опор винтами не исправить."
 
-#: main/bedlevel.c:1189
+#: main/bedlevel.c:1204
 msgid "Back at the top. Numbers are hundredths of a mm; circles are screws, squares fixed supports."
 msgstr "Зад стола сверху. Числа в сотых мм; кружки — винты, квадраты — жёсткие опоры."
 
-#: main/bedlevel.c:1194
+#: main/bedlevel.c:1209
 msgid "Enter the screw positions in the bed configuration to get what to turn."
 msgstr "Чтобы узнать, что крутить, введите координаты винтов в настройках стола."
 
-#: main/bedlevel.c:1195
+#: main/bedlevel.c:1210
 msgid "clockwise"
 msgstr "по часовой"
 
-#: main/bedlevel.c:1195
+#: main/bedlevel.c:1210
 msgid "counterclockwise"
 msgstr "против часовой"
 
-#: main/bedlevel.c:1197
+#: main/bedlevel.c:1212
 msgid "Screws"
 msgstr "Винты"
 
-#: main/bedlevel.c:1197
+#: main/bedlevel.c:1214
+msgid "Level by:"
+msgstr "Выравнивать:"
+
+#: main/bedlevel.c:1215
+msgid "tightening (clockwise)"
+msgstr "закручиванием (по часовой)"
+
+#: main/bedlevel.c:1215
+msgid "the middle height"
+msgstr "по средней высоте"
+
+#: main/bedlevel.c:1215
+msgid "loosening (counterclockwise)"
+msgstr "выкручиванием (против часовой)"
+
+#: main/bedlevel.c:1217
 msgid "Where"
 msgstr "Где"
 
-#: main/bedlevel.c:1197
+#: main/bedlevel.c:1217
 msgid "Off by"
 msgstr "Отклонение"
 
-#: main/bedlevel.c:1198
+#: main/bedlevel.c:1218
 msgid "Turn"
 msgstr "Повернуть"
 
-#: main/bedlevel.c:1200
+#: main/bedlevel.c:1220
 msgid "leave it"
 msgstr "не трогать"
 
-#: main/bedlevel.c:1201
+#: main/bedlevel.c:1221
 msgid "Corners first, then the screws between them. Probe again after turning: the screws pull on each other."
 msgstr "Сначала углы, потом винты между ними. После подкрутки снимите карту заново: винты влияют друг на друга."
 
-#: main/bedlevel.c:1208 main/bedlevel.c:1292
+#: main/bedlevel.c:1228
 msgid "No mesh data"
 msgstr "Нет карты стола"
 
-#: main/bedlevel.c:1222
+#: main/bedlevel.c:1242
 msgid "Range:"
 msgstr "Разброс:"
 
-#: main/bedlevel.c:1223
+#: main/bedlevel.c:1243
 msgid "Max dev:"
 msgstr "Макс. отклонение:"
 
-#: main/bedlevel.c:1224
+#: main/bedlevel.c:1244
 msgid "Std dev:"
 msgstr "СКО:"
 
-#: main/bedlevel.c:1225
+#: main/bedlevel.c:1245
 msgid "not saved"
 msgstr "не сохранена"
 
-#: main/bedlevel.c:1225
+#: main/bedlevel.c:1245
 msgid "profile"
 msgstr "профиль"
 
-#: main/bedlevel.c:1230
+#: main/bedlevel.c:1250
 msgid "The bed is tilted along the fixed supports by"
 msgstr "Стол наклонён вдоль жёстких опор на"
 
-#: main/bedlevel.c:1231
+#: main/bedlevel.c:1251
 msgid "mm. No screw changes that, so there is nothing to turn yet: check what carries the bed (wheels and their eccentric nuts, the carriage) and probe again."
 msgstr "мм. Винтами это не исправить, поэтому крутить пока нечего: проверьте то, на чём едет стол (ролики и их эксцентрики, каретку), и снимите карту заново."
 
-#: main/bedlevel.c:1251
+#: main/bedlevel.c:1258
 msgid "Probe the bed and save the mesh for printing to profile"
 msgstr "Снять карту стола и сохранить её для печати в профиль"
 
-#: main/bedlevel.c:1252
+#: main/bedlevel.c:1259
 msgid "Klipper restarts afterwards."
 msgstr "После этого Klipper перезапустится."
 
-#: main/bedlevel.c:1252
+#: main/bedlevel.c:1259
 msgid "Heat the bed, home and probe it?"
 msgstr "Нагреть стол, сделать парковку и снять карту?"
 
-#: main/bedlevel.c:1254 main/sdcard_httpd.c:77
+#: main/bedlevel.c:1261 main/sdcard_httpd.c:77
 msgid "Starting..."
 msgstr "Запуск..."
 
-#: main/bedlevel.c:1262 main/bedlevel.c:1373
+#: main/bedlevel.c:1269 main/bedlevel.c:1346
 msgid "Homing..."
 msgstr "Хоминг..."
 
-#: main/bedlevel.c:1262 main/bedlevel.c:1373
+#: main/bedlevel.c:1269 main/bedlevel.c:1346
 msgid "Probing..."
 msgstr "Снятие карты..."
 
-#: main/bedlevel.c:1267
+#: main/bedlevel.c:1274
 msgid "Saved to profile"
 msgstr "Сохранено в профиль"
 
-#: main/bedlevel.c:1268
+#: main/bedlevel.c:1275
 msgid "Klipper restarts."
 msgstr "Klipper перезапускается."
 
-#: main/bedlevel.c:1268 main/maintenance.c:727 main/sdcard_httpd.c:128
+#: main/bedlevel.c:1275 main/maintenance.c:727 main/sdcard_httpd.c:128
 msgid "Done"
 msgstr "Готово"
 
-#: main/bedlevel.c:1269 main/ota.c:687 main/sdcard_httpd.c:128 main/terminal.c:154
+#: main/bedlevel.c:1276 main/ota.c:687 main/sdcard_httpd.c:128 main/terminal.c:154
 msgid "Error:"
 msgstr "Ошибка:"
 
-#: main/bedlevel.c:1269 main/filament.c:54 main/sdcard_httpd.c:85 main/sdcard_httpd.c:98
+#: main/bedlevel.c:1276 main/filament.c:54 main/sdcard_httpd.c:85 main/sdcard_httpd.c:98
 msgid "Unknown"
 msgstr "Неизвестно"
 
-#: main/bedlevel.c:1308
-msgid "Screw"
-msgstr "Винт"
-
-#: main/bedlevel.c:1308
-msgid "Avg Z"
-msgstr "Средняя Z"
-
-#: main/bedlevel.c:1308
-msgid "Correction"
-msgstr "Поправка"
-
-#: main/bedlevel.c:1313
-msgid "CW"
-msgstr "по часовой стрелке"
-
-#: main/bedlevel.c:1313
-msgid "CCW"
-msgstr "против часовой стрелки"
-
-#: main/bedlevel.c:1315
-msgid "OK (reference)"
-msgstr "OK (опорный)"
-
-#: main/bedlevel.c:1320
-msgid "turns"
-msgstr "оборота"
-
-#: main/bedlevel.c:1320
-msgid "turn"
-msgstr "оборота"
-
-#: main/bedlevel.c:1345
+#: main/bedlevel.c:1318
 msgid "the one the printer loads"
 msgstr "тот, что загружает принтер"
 
-#: main/bedlevel.c:1348
+#: main/bedlevel.c:1321
 msgid "The printer loads"
 msgstr "Принтер загружает"
 
-#: main/bedlevel.c:1348
+#: main/bedlevel.c:1321
 msgid "when it starts"
 msgstr "при включении"
 
-#: main/bedlevel.c:1348
+#: main/bedlevel.c:1321
 msgid "Not seen yet which profile the printer loads when it starts"
 msgstr "Пока не видно, какой профиль принтер загружает при включении"
 
-#: main/bedlevel.c:1350
+#: main/bedlevel.c:1323
 msgid "Save mesh for printing"
 msgstr "Сохранить карту для печати"
 
-#: main/bedlevel.c:1352 main/bedlevel.c:1352
+#: main/bedlevel.c:1325 main/bedlevel.c:1325
 msgid "Probe Bed"
 msgstr "Снять карту стола"
 
-#: main/bedlevel.c:1367 main/httpd.c:1169
+#: main/bedlevel.c:1340 main/httpd.c:1169
 msgid "Saved!"
 msgstr "Сохранено!"
 
@@ -692,7 +672,7 @@ msgstr "Обдув"
 msgid "Camera"
 msgstr "Камера"
 
-#: main/httpd.c:734 main/nozzle_guard.c:159 main/nozzle_guard.c:161 main/nozzle_guard.c:163
+#: main/httpd.c:734 main/nozzle_guard.c:171 main/nozzle_guard.c:173 main/nozzle_guard.c:175
 msgid "min"
 msgstr "мин"
 
@@ -884,47 +864,47 @@ msgstr "Подключиться"
 msgid "Rebooting and connecting to WiFi..."
 msgstr "Перезагрузка и подключение к WiFi..."
 
-#: main/hub_client.c:356
+#: main/hub_client.c:357
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: main/hub_client.c:359
+#: main/hub_client.c:360
 msgid "Hub URL"
 msgstr "Адрес хаба"
 
-#: main/hub_client.c:363
+#: main/hub_client.c:364
 msgid "Address of the notification hub. Leave empty to turn notifications off."
 msgstr "Адрес хаба уведомлений. Оставьте пустым, чтобы отключить уведомления."
 
-#: main/hub_client.c:364
+#: main/hub_client.c:365
 msgid "Send test"
 msgstr "Отправить тест"
 
-#: main/hub_client.c:367 main/print_page.c:198
+#: main/hub_client.c:368 main/print_page.c:198
 msgid "Sending..."
 msgstr "Отправка..."
 
-#: main/hub_client.c:370
+#: main/hub_client.c:371
 msgid "Delivered"
 msgstr "Доставлено"
 
-#: main/hub_client.c:371
+#: main/hub_client.c:372
 msgid "Failed, see /logs"
 msgstr "Ошибка, см. /logs"
 
-#: main/hub_client.c:372
+#: main/hub_client.c:373
 msgid "Save the hub URL first"
 msgstr "Сначала сохраните адрес хаба"
 
-#: main/hub_client.c:373 main/hub_client.c:374 main/hub_client.c:376
+#: main/hub_client.c:374 main/hub_client.c:375 main/hub_client.c:377
 msgid "No answer"
 msgstr "Нет ответа"
 
-#: main/hub_client.c:399
+#: main/hub_client.c:400
 msgid "URL must start with http://"
 msgstr "Адрес должен начинаться с http://"
 
-#: main/hub_client.c:401
+#: main/hub_client.c:402
 msgid "Could not save"
 msgstr "Не удалось сохранить"
 
@@ -1168,35 +1148,35 @@ msgstr "Работа"
 msgid "What to do"
 msgstr "Что делать"
 
-#: main/nozzle_guard.c:152
+#: main/nozzle_guard.c:164
 msgid "Nozzle guard in a wait"
 msgstr "Защита сопла в ожидании"
 
-#: main/nozzle_guard.c:155
+#: main/nozzle_guard.c:167
 msgid "On"
 msgstr "Включена"
 
-#: main/nozzle_guard.c:157
+#: main/nozzle_guard.c:169
 msgid "Before the first layer: push out"
 msgstr "До первого слоя: выдавливать"
 
-#: main/nozzle_guard.c:158
+#: main/nozzle_guard.c:170
 msgid "mm every"
 msgstr "мм каждые"
 
-#: main/nozzle_guard.c:160
+#: main/nozzle_guard.c:172
 msgid "...for, then standby"
 msgstr "...в течение, потом дежурная"
 
-#: main/nozzle_guard.c:162
+#: main/nozzle_guard.c:174
 msgid "During the print: standby after"
 msgstr "Во время печати: дежурная через"
 
-#: main/nozzle_guard.c:170
+#: main/nozzle_guard.c:182
 msgid "Standby"
 msgstr "Дежурная"
 
-#: main/nozzle_guard.c:175
+#: main/nozzle_guard.c:187
 msgid "A plastic left hot in a waiting nozzle (ABS above all) turns to char. While the print waits for you before its first layer, the board pushes plastic out, then takes the nozzle down to the standby temperature; during the print (the nozzle is over the part) only the standby. A pause from Obico goes to standby at once. Continue heats back first. Standby 0: that plastic is not guarded; an unknown plastic printed at 230 °C or more counts as ABS. Pauses made on the printer are left alone."
 msgstr "Пластик, долго стоящий горячим в сопле (прежде всего ABS), превращается в уголь. Пока печать ждёт вас до первого слоя, плата выдавливает пластик, потом переводит сопло на дежурную температуру; во время печати (сопло над деталью) — только дежурная. Пауза от Obico сразу уводит на дежурную. «Продолжить» сначала нагревает обратно. Дежурная 0: этот пластик не защищается; неизвестный пластик при 230 °C и выше считается ABS. Паузы, поставленные на самом принтере, не трогаются."
 
@@ -1408,23 +1388,23 @@ msgstr "Загрузка:"
 msgid "Firmware flashed! Rebooting..."
 msgstr "Прошивка записана! Перезагрузка..."
 
-#: main/print_checks.c:126
+#: main/print_checks.c:137
 msgid "Z offset is %.2f, the checked one %.2f (a bed calibration changes it): the nozzle would go %.2f mm lower, into the bed"
 msgstr "Z-offset %.2f, а проверенный %.2f (его меняет калибровка стола): сопло пойдёт на %.2f мм ниже, в стол"
 
-#: main/print_checks.c:127
+#: main/print_checks.c:138
 msgid "Z offset is %.2f, the checked one %.2f (a bed calibration changes it): the nozzle would go %.2f mm higher, above the bed"
 msgstr "Z-offset %.2f, а проверенный %.2f (его меняет калибровка стола): сопло пойдёт на %.2f мм выше, над столом"
 
-#: main/print_checks.c:133
+#: main/print_checks.c:144
 msgid "The printer prints with bed mesh profile %s, which is %.2f mm off the bed's last probe (%dx%d): save the mesh for printing on Bed Leveling"
 msgstr "Принтер печатает по профилю сетки %s, он на %.2f мм расходится с последним замером стола (%dx%d): сохраните сетку для печати на странице выравнивания стола"
 
-#: main/print_checks.c:240 main/print_page.c:424 main/print_page.c:474 main/print_page.c:533
+#: main/print_checks.c:251 main/print_page.c:424 main/print_page.c:474 main/print_page.c:533
 msgid "The printer is not idle"
 msgstr "Принтер занят"
 
-#: main/print_checks.c:243 main/print_page.c:126 main/print_page.c:133 main/print_page.c:146
+#: main/print_checks.c:254 main/print_page.c:126 main/print_page.c:133 main/print_page.c:146
 msgid "Not sent, try again"
 msgstr "Не отправлено, попробуйте ещё раз"
 
@@ -1624,99 +1604,99 @@ msgstr "отменено"
 msgid "Counted while printing, without pauses; cold pull and filament change do not count. Enter what the printer had before, if you know it."
 msgstr "Считается только время печати, без пауз; холодная протяжка и смена филамента не входят. Если знаете, сколько принтер напечатал раньше, введите это."
 
-#: main/printer_comm.c:1343
+#: main/printer_comm.c:1346
 msgid "USB serial"
 msgstr "USB-порт"
 
-#: main/printer_comm.c:1347
+#: main/printer_comm.c:1350
 msgid "Moonraker Host/IP:"
 msgstr "Хост/IP Moonraker:"
 
-#: main/printer_comm.c:1348
+#: main/printer_comm.c:1351
 msgid "Moonraker Port:"
 msgstr "Порт Moonraker:"
 
-#: main/printer_comm.c:1350
+#: main/printer_comm.c:1353
 msgid "Test Moonraker connection"
 msgstr "Проверить связь с Moonraker"
 
-#: main/printer_comm.c:1358
+#: main/printer_comm.c:1361
 msgid "Beep while waiting for you"
 msgstr "Писк, пока принтер ждёт вас"
 
-#: main/printer_comm.c:1360
+#: main/printer_comm.c:1363
 msgid "Once"
 msgstr "Один раз"
 
-#: main/printer_comm.c:1361
+#: main/printer_comm.c:1364
 msgid "Every 10 s"
 msgstr "Каждые 10 с"
 
-#: main/printer_comm.c:1362
+#: main/printer_comm.c:1365
 msgid "Every 15 s"
 msgstr "Каждые 15 с"
 
-#: main/printer_comm.c:1363
+#: main/printer_comm.c:1366
 msgid "Every 30 s"
 msgstr "Каждые 30 с"
 
-#: main/printer_comm.c:1364
+#: main/printer_comm.c:1367
 msgid "Every minute"
 msgstr "Каждую минуту"
 
-#: main/printer_comm.c:1365
+#: main/printer_comm.c:1368
 msgid "Every 2 minutes"
 msgstr "Каждые 2 минуты"
 
-#: main/printer_comm.c:1367
+#: main/printer_comm.c:1370
 msgid "When a print stops for you (M0, @pause, cold pull, filament change): three beeps, repeated for the first 10 minutes, then every 5 minutes, and every 15 s in the last minute before the print is cancelled."
 msgstr "Когда печать остановилась и ждёт вас (M0, @pause, холодная протяжка, смена филамента): три писка, первые 10 минут с выбранным интервалом, потом раз в 5 минут, а в последнюю минуту перед отменой печати — каждые 15 с."
 
-#: main/printer_comm.c:1392
+#: main/printer_comm.c:1395
 msgid "Pause Command"
 msgstr "Команда паузы"
 
-#: main/printer_comm.c:1393
+#: main/printer_comm.c:1396
 msgid "Pause SD print (can resume)"
 msgstr "пауза печати с SD (можно продолжить)"
 
-#: main/printer_comm.c:1394
+#: main/printer_comm.c:1397
 msgid "Abort print (if M25 crashes firmware)"
 msgstr "прервать печать (если от M25 падает прошивка)"
 
-#: main/printer_comm.c:1397
+#: main/printer_comm.c:1400
 msgid "Filament Sensor"
 msgstr "Датчик прутка"
 
-#: main/printer_comm.c:1398
+#: main/printer_comm.c:1401
 msgid "Poll filament sensor (M119) during host print"
 msgstr "Опрашивать датчик прутка (M119) при печати с платы"
 
-#: main/printer_comm.c:1398
+#: main/printer_comm.c:1401
 msgid "auto-pause on runout"
 msgstr "пауза, когда пруток кончится"
 
-#: main/printer_comm.c:1407
+#: main/printer_comm.c:1410
 msgid "Some printers hold USB responses until the next command is sent. Adding commands here sends a harmless M118 ping after them to flush the response."
 msgstr "Некоторые принтеры придерживают ответ по USB до следующей команды. После перечисленных здесь команд отправляется безобидный пинг M118, который выталкивает ответ."
 
-#: main/printer_comm.c:1409
+#: main/printer_comm.c:1412
 msgid "Typical candidates:"
 msgstr "Обычно это:"
 
-#: main/printer_comm.c:1410
+#: main/printer_comm.c:1413
 msgid "e.g."
 msgstr "напр."
 
-#: main/printer_comm.c:1490
+#: main/printer_comm.c:1493
 msgid "Saved"
 msgstr "Сохранено"
 
-#: main/printer_comm.c:1493
+#: main/printer_comm.c:1496
 msgid "Configuration saved!"
 msgstr "Настройки сохранены!"
 
-#: main/printer_comm.c:1494
+#: main/printer_comm.c:1497
 msgid "Rebooting in 3 seconds..."
 msgstr "Перезагрузка через 3 секунды..."
 

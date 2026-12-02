@@ -2,6 +2,7 @@
  * and firmware functions printer_comm.c and host_print.c call (see sim.h) */
 #include "sim.h"
 
+#include <errno.h>
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -27,6 +28,69 @@
 
 sim_cfg_t sim_cfg;
 int sim_verbose;
+
+/* ---- The SD card: one file, reads that can fail ---- */
+
+static char s_card_name[128];
+static char *s_card_text;
+
+void sim_card_file(const char *name, const char *text)
+{
+    snprintf(s_card_name, sizeof(s_card_name), "/sdcard/%s", name);
+    free(s_card_text);
+    s_card_text = strdup(text);
+}
+
+typedef struct { long pos; } card_fd_t;
+
+static ssize_t card_read(void *c, char *buf, size_t size)
+{
+    card_fd_t *fd = c;
+    long len = (long)strlen(s_card_text);
+    if (sim_cfg.read_fails > 0 && fd->pos <= sim_cfg.read_fail_at &&
+        sim_cfg.read_fail_at < len) {
+        if (fd->pos == sim_cfg.read_fail_at) {
+            sim_cfg.read_fails--;
+            errno = EIO;
+            return -1;
+        }
+        if (fd->pos + (long)size > sim_cfg.read_fail_at) size = (size_t)(sim_cfg.read_fail_at - fd->pos);
+    }
+    if (fd->pos >= len) return 0;
+    if ((long)size > len - fd->pos) size = (size_t)(len - fd->pos);
+    memcpy(buf, s_card_text + fd->pos, size);
+    fd->pos += (long)size;
+    return (ssize_t)size;
+}
+
+static int card_seek(void *c, off64_t *off, int whence)
+{
+    card_fd_t *fd = c;
+    long len = (long)strlen(s_card_text);
+    long base = whence == SEEK_SET ? 0 : whence == SEEK_CUR ? fd->pos : len;
+    long p = base + (long)*off;
+    if (p < 0 || p > len) return -1;
+    fd->pos = p;
+    *off = p;
+    return 0;
+}
+
+static int card_close(void *c)
+{
+    free(c);
+    return 0;
+}
+
+FILE *sim_fopen(const char *path, const char *mode)
+{
+    if (!s_card_text || strcmp(path, s_card_name) != 0) {
+        errno = ENOENT;
+        return NULL;
+    }
+    card_fd_t *fd = calloc(1, sizeof(*fd));
+    cookie_io_functions_t io = { .read = card_read, .seek = card_seek, .close = card_close };
+    return fopencookie(fd, mode, io);
+}
 
 /* ---- Clock ---- */
 

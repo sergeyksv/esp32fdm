@@ -72,7 +72,7 @@ typedef enum {
 /* ---- Static state ---- */
 static bl_state_t s_state = BL_IDLE;
 static bl_mesh_t  s_current_mesh;
-static bl_config_t s_config = { .bed_w = 220, .bed_h = 220, .screw_spacing = 180, .screw_pitch = 1.0f,
+static bl_config_t s_config = { .bed_w = 220, .bed_h = 220, .screw_spacing = 180, .screw_pitch = 0.7f,
                                  .bed_c = 60, .turn_div = 8 };
 /* Why the last probe failed.  The text is made in the status reply, in the
  * language of that request: the probe task has no request language. */
@@ -973,9 +973,6 @@ static esp_err_t bedlevel_config_post_handler(httpd_req_t *req)
 /* A template for i18n_page(): not a printf format, % is written once */
 static const char BL_PAGE[] =
         "<style>"
-        ".mesh-grid{display:inline-grid;gap:2px;margin:12px 0}"
-        ".mesh-cell{width:48px;height:48px;display:flex;align-items:center;justify-content:center;"
-        "font-size:11px;color:#fff;border-radius:3px;text-shadow:0 0 2px rgba(0,0,0,0.7)}"
         ".stats{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:14px}"
         ".stats span{padding:2px 8px;border-radius:4px}"
         ".badge-good{background:#4caf50;color:#fff}"
@@ -1015,14 +1012,6 @@ static const char BL_PAGE[] =
 
         "<div id='screws-xy'></div>"
 
-        "<details id='quad'>"
-        "<summary>" N_("Screw Adjustment") "</summary>"
-        "<div style='margin:8px 0'>"
-        "<button onclick='calcScrews(\"tighten\")'>" N_("Tighten (CW)") "</button>"
-        " <button onclick='calcScrews(\"loosen\")'>" N_("Loosen (CCW)") "</button>"
-        "</div>"
-        "<div id='screw-result'></div>"
-        "</details>"
 
         "<details>"
         "<summary>" N_("Bed Configuration") "</summary>"
@@ -1058,6 +1047,7 @@ static const char BL_PAGE[] =
         "<span class='hint'>" N_("0 = cold") "</span></div>"
         "<div class='cfg-row'><label>" N_("Mesh for printing:") "</label>"
         "<select id='cfg-pm'></select> <span class='hint' id='cfg-pm-hint'></span></div>"
+        "</div>"
         "<div class='cfg-row'><label>" N_("Screws (X,Y; X,Y; ...):") "</label><br>"
         "<input type='text' id='cfg-scr' placeholder='37.5,392.5; 37.5,37.5; 392.5,392.5; 392.5,37.5'></div>"
         "<div class='cfg-row'><label>" N_("Fixed supports (X,Y; ...):") "</label><br>"
@@ -1065,13 +1055,17 @@ static const char BL_PAGE[] =
         "<p class='hint'>" N_("Nozzle coordinates over each screw. Fixed supports cannot be turned: "
         "the screws are set to the line or plane through them. Without fixed supports the screws "
         "are set to their middle height.") "</p>"
-        "</div>"
+        "<p class='hint' id='cfg-m'>" N_("Marlin reports the mesh without coordinates: its points are taken "
+        "to be in the middle of equal cells across the bed. Without screws entered, four in a square of the "
+        "screw spacing around the bed centre.") "</p>"
         "<button onclick='saveCfg()' style='margin-top:8px'>" N_("Save Config") "</button>"
         " <span id='cfg-status'></span>"
         "</details>"
 
         "<script>"
-        "var meshList=[],meshIdx=-1,curMesh=null,cfg={};"
+        "var meshList=[],meshIdx=-1,curMesh=null,cfg={},smode='mid';"
+        "try{smode=localStorage.getItem('bl_smode')||'mid'}catch(e){}"
+        "function setSmode(v){smode=v;try{localStorage.setItem('bl_smode',v)}catch(e){}if(curMesh)renderMesh(curMesh)}"
         "function $(i){return document.getElementById(i)}"
 
         /* Color mapping: blue(low) -> green(0) -> red(high) */
@@ -1097,8 +1091,11 @@ static const char BL_PAGE[] =
         "if(f.length>=3){var S=[[0,0,0],[0,0,0],[0,0,0]],R=[0,0,0];"
         "f.forEach(function(p){var v=[1,p[0],p[1]];for(var r=0;r<3;r++){R[r]+=v[r]*p[2];for(var c=0;c<3;c++)S[r][c]+=v[r]*v[c]}});"
         "var k=solve3(S,R);return function(x,y){return k[0]+k[1]*x+k[2]*y}}"
-        "var z=zs.slice().sort(function(a,b){return a-b}),mid=(z[0]+z[z.length-1])/2;"
-        "return function(){return mid}}"
+        /* Free screws: the middle height, or every screw turned one way only, for a
+           screw that is near its end (clockwise is tightening, a right-hand thread) */
+        "var z=zs.slice().sort(function(a,b){return a-b}),lo=z[0],hi=z[z.length-1],v=(lo+hi)/2;"
+        "if(smode!='mid')v=(smode=='tight')==!!cfg.cw_raises?hi:lo;"
+        "return function(){return v}}"
         "function solve3(A,b){var M=A.map(function(r,i){return r.concat([b[i]])});"
         "for(var c=0;c<3;c++){var p=c;for(var r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;"
         "var t=M[c];M[c]=M[p];M[p]=t;for(var r=0;r<3;r++)if(r!=c){var q=M[r][c]/(M[c][c]||1e-9);"
@@ -1116,8 +1113,21 @@ static const char BL_PAGE[] =
         "if(x<bw*0.38)h='" N_("left") "';else if(x>bw*0.62)h='" N_("right") "';"
         "var s=v&&h?v+' '+h:v||h||'" N_("middle") "';return s.charAt(0).toUpperCase()+s.slice(1)}"
 
+        /* A Marlin mesh has no coordinates: its points go in the middle of equal
+           cells across the bed, turned so that d[0][0] is front left like Klipper's */
+        "function withXY(m){if(!m||!m.gx||m.x0!==undefined)return m;"
+        "var bw=cfg.bed_w||220,bh=cfg.bed_h||220,o=cfg.origin||0,fx=o==1||o==3,fy=o>=2,d=[];"
+        "for(var j=0;j<m.gy;j++){d.push([]);for(var i=0;i<m.gx;i++)d[j].push(m.d[fy?m.gy-1-j:j][fx?m.gx-1-i:i])}"
+        "var r={};for(var k in m)r[k]=m[k];r.d=d;"
+        "r.x0=bw/(2*m.gx);r.x1=bw-r.x0;r.y0=bh/(2*m.gy);r.y1=bh-r.y0;return r}"
+
+        /* The screws entered, else four in a square of the screw spacing around the centre */
+        "function screwsOf(){if((cfg.screws||[]).length)return cfg.screws;"
+        "var cx=(cfg.bed_w||220)/2,cy=(cfg.bed_h||220)/2,h=(cfg.screw_spacing||180)/2;"
+        "return [[cx-h,cy-h],[cx+h,cy-h],[cx-h,cy+h],[cx+h,cy+h]]}"
+
         /* What to do with each screw */
-        "function screwPlan(m){var sc=cfg.screws||[];if(m.x0===undefined||!sc.length)return null;"
+        "function screwPlan(m){var sc=screwsOf();if(m.x0===undefined||!sc.length)return null;"
         "var zs=sc.map(function(p){return zAt(m,p[0],p[1])}),t=target(m,zs);"
         "var e=(cfg.screw_pitch||0.7)/(cfg.turn_div||8),bw=cfg.bed_w||220,bh=cfg.bed_h||220;"
         "return sc.map(function(p,i){var diff=zs[i]-t(p[0],p[1]),n=Math.round(Math.abs(diff)/e),up=diff<0;"
@@ -1141,7 +1151,7 @@ static const char BL_PAGE[] =
 
         /* The tilt no screw can take out: along the line of two fixed supports,
            or of the plane through three or more; mm over the screws' span */
-        "function fixedTilt(m){var f=cfg.fixed||[],sc=cfg.screws||[];if(f.length<2||m.x0===undefined)return 0;"
+        "function fixedTilt(m){var f=cfg.fixed||[],sc=screwsOf();if(f.length<2||m.x0===undefined)return 0;"
         "var z=f.map(function(p){return zAt(m,p[0],p[1])}),span=0,dz=0;"
         "if(f.length==2){var dx=f[1][0]-f[0][0],dy=f[1][1]-f[0][1],L=Math.hypot(dx,dy)||1;"
         "sc.forEach(function(p){sc.forEach(function(q){span=Math.max(span,Math.abs((p[0]-q[0])*dx+(p[1]-q[1])*dy)/L)})});"
@@ -1158,13 +1168,16 @@ static const char BL_PAGE[] =
         "poor:'" N_("Needs leveling") "'}[b];"
         "if(plan&&plan.some(function(s){return s.n>0})){b=b=='poor'?'poor':'fair';t='" N_("Turn the screws") "'}"
         "if(fixedTilt(m)>MECH_TILT){b='poor';t='" N_("Fix the mechanics first") "'}"
-        "var tilt=Math.max(f.tx,f.ty),big=tilt>1.0;"
+        /* Only fixed supports make a big tilt a matter of mechanics: on free
+           screws it is just how they were set (fdm02: 1.2 mm on new springs) */
+        "var tilt=Math.max(f.tx,f.ty),free=(cfg.fixed||[]).length<2,big=tilt>1.0&&!free;"
         "var h='<span class=\"badge-'+b+'\" style=\"padding:4px 10px;border-radius:4px\">'+t+'</span>'"
         "+'<div class=\"stats\" style=\"font-weight:normal\"><span>" N_("Unevenness without the tilt:") " '+r.toFixed(2)+' " N_("mm") "</span></div>'"
         "+'<div style=\"font-weight:normal;font-size:14px'+(big?';color:#c62828':'')+'\">" N_("Tilt:") " '"
         "+f.ty.toFixed(2)+' " N_("mm front to back") ", '+f.tx.toFixed(2)+' " N_("mm left to right") " &mdash; '"
-        "+(big?'" N_("too much: check the mechanics (wheels, carriage, supports)") "':'" N_("the mesh makes up for it") "')"
-        "+((cfg.fixed||[]).length>=2&&m.x0!==undefined?'. " N_("The screws cannot change a tilt along the fixed supports.") "':'')+'</div>';"
+        "+(big?'" N_("too much: check the mechanics (wheels, carriage, supports)") "':tilt>1.0?'"
+        N_("the screws take it out") "':'" N_("the mesh makes up for it") "')"
+        "+(!free&&m.x0!==undefined?'. " N_("The screws cannot change a tilt along the fixed supports.") "':'')+'</div>';"
         "$('verdict').innerHTML=h}"
 
         /* The bed seen from above, back at the top: probed points, screws, supports */
@@ -1196,7 +1209,12 @@ static const char BL_PAGE[] =
         N_("Enter the screw positions in the bed configuration to get what to turn.") "</p>':'';return}"
         "var cw='" N_("clockwise") "',ccw='" N_("counterclockwise") "';"
         "var rows=plan.slice().sort(function(a,b){return b.corner-a.corner||a.i-b.i});"
-        "var h='<h3>" N_("Screws") "</h3><table class=\"screw-tbl\"><tr><th>#</th><th>" N_("Where") "</th><th>" N_("Off by") "</th><th>"
+        "var h='<h3>" N_("Screws") "</h3>';"
+        /* Without fixed supports the user picks which way the screws may go */
+        "if(!(cfg.fixed||[]).length)h+='<p>" N_("Level by:") " <select onchange=\"setSmode(this.value)\">'"
+        "+[['tight','" N_("tightening (clockwise)") "'],['mid','" N_("the middle height") "'],['loose','" N_("loosening (counterclockwise)") "']]"
+        ".map(function(o){return '<option value=\"'+o[0]+'\"'+(o[0]==smode?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></p>';"
+        "h+='<table class=\"screw-tbl\"><tr><th>#</th><th>" N_("Where") "</th><th>" N_("Off by") "</th><th>"
         N_("Turn") "</th></tr>';"
         "rows.forEach(function(s){h+='<tr><td>'+s.i+'</td><td>'+where(s.x,s.y)+'</td><td>'+(s.diff>=0?'+':'')+s.diff.toFixed(2)+' " N_("mm") "</td><td class=\"turn\">';"
         "h+=s.n?(s.up?'\\u2191 ':'\\u2193 ')+frac(s.n)+' '+(s.cw?cw:ccw):'" N_("leave it") "';h+='</td></tr>'});"
@@ -1205,7 +1223,7 @@ static const char BL_PAGE[] =
         "el.innerHTML=h}"
 
         /* Render mesh grid + stats */
-        "function renderMesh(m){"
+        "function renderMesh(m){m=withXY(m);"
         "$('bedmap').innerHTML='';$('screws-xy').innerHTML='';$('verdict').innerHTML='';"
         "if(!m||!m.gx){$('mesh-box').innerHTML='<p class=\"hint\">" N_("No mesh data") "</p>';$('mesh-stats').innerHTML='';return}"
         "var g=m.gx,r=m.gy,d=m.d;"
@@ -1218,7 +1236,7 @@ static const char BL_PAGE[] =
         "var avg=sum/cnt;sum2=0;"
         "for(var y=0;y<r;y++)for(var x=0;x<g;x++){var v=d[y][x]-avg;sum2+=v*v}"
         "var sd=Math.sqrt(sum2/cnt);"
-        "var mech=fixedTilt(m)>MECH_TILT,plan=m.x0!==undefined&&!mech?screwPlan(m):null;verdict(m,plan);"
+        "var mech=fixedTilt(m)>MECH_TILT,plan=mech?null:screwPlan(m);verdict(m,plan);"
         "$('mesh-stats').innerHTML="
         "'<div class=\"stats\">"
         "<span>" N_("Range:") " '+range.toFixed(3)+' " N_("mm") "</span>"
@@ -1227,24 +1245,11 @@ static const char BL_PAGE[] =
         "<span>'+g+'&times;'+r+(m.pr?' &middot; '+(m.pr=='default'?'" N_("not saved") "':'" N_("profile") " '+m.pr):'')+'</span>"
         "</div>';"
 
-        /* A Klipper mesh knows where its points are: draw the bed */
-        "if(m.x0!==undefined){$('mesh-box').innerHTML='';$('quad').style.display='none';"
+        /* The bed from above (a Marlin mesh got its coordinates in withXY) */
+        "$('mesh-box').innerHTML='';"
         "bedMap(m,plan);if(mech)$('screws-xy').innerHTML='<p>" N_("The bed is tilted along the fixed supports by") " '"
         "+fixedTilt(m).toFixed(1)+' " N_("mm. No screw changes that, so there is nothing to turn yet: check what carries the bed "
-        "(wheels and their eccentric nuts, the carriage) and probe again.") "</p>';else screwTable(m,plan);return}"
-        "$('quad').style.display='';"
-
-        /* Grid */
-        /* Render grid oriented so back=top, front=bottom, left=left, right=right.
-           Origin config tells us where mesh[0][0] is physically. */
-        "var o=cfg.origin||0;"
-        "var flipY=(o<2);var flipX=(o===1||o===3);"
-        "var h='<div class=\"mesh-grid\" style=\"grid-template-columns:repeat('+g+',48px)\">';"
-        "for(var yi=0;yi<r;yi++){var y=flipY?r-1-yi:yi;"
-        "for(var xi=0;xi<g;xi++){var x=flipX?g-1-xi:xi;"
-        "h+='<div class=\"mesh-cell\" style=\"background:'+zColor(d[y][x],m.min,m.max)+'\">'+d[y][x].toFixed(3)+'</div>'}}"
-        "h+='</div>';"
-        "$('mesh-box').innerHTML=h}"
+        "(wheels and their eccentric nuts, the carriage) and probe again.") "</p>';else screwTable(m,plan)}"
 
         /* Probe */
         "var pollId=0;"
@@ -1289,40 +1294,6 @@ static const char BL_PAGE[] =
         "fetch('/bedlevel/mesh?ts='+meshList[i]).then(r=>r.json()).then(function(m){"
         "curMesh=m;renderMesh(m);updateHistLabel()})}"
 
-        /* Screw adjustment for a mesh without coordinates (Marlin): quadrants */
-        "function calcScrews(mode){"
-        "if(!curMesh||!curMesh.gx){$('screw-result').innerHTML='<p>" N_("No mesh data") "</p>';return}"
-        "var m=curMesh,gx=m.gx,gy=m.gy,d=m.d;"
-        "var mx=Math.floor(gx/2),my=Math.floor(gy/2);"
-        "var o=cfg.origin||0;var sFlipY=(o>=2);var sFlipX=(o===1||o===3);"
-        "var avg=[0,0,0,0],cnt=[0,0,0,0];"
-        "for(var y=0;y<gy;y++)for(var x=0;x<gx;x++){"
-        "var py=sFlipY?gy-1-y:y;var px=sFlipX?gx-1-x:x;"
-        "var qi=(py>=my?2:0)+(px>=mx?1:0);"
-        "avg[qi]+=d[y][x];cnt[qi]++}"
-        "for(var i=0;i<4;i++)if(cnt[i])avg[i]/=cnt[i];"
-        "var labels=['" N_("Front-Left") "','" N_("Front-Right") "','" N_("Back-Left") "','" N_("Back-Right") "'];"
-        "var ref;"
-        "if(mode==='tighten'){"
-        "ref=Math.min.apply(null,avg);"
-        "}else{"
-        "ref=Math.max.apply(null,avg)}"
-        "var h='<table class=\"screw-tbl\"><tr><th>" N_("Screw") "</th><th>" N_("Avg Z") "</th><th>" N_("Correction") "</th></tr>';"
-        "var pitch=cfg.screw_pitch||1;"
-        "for(var i=0;i<4;i++){"
-        "var delta=mode==='tighten'?(avg[i]-ref):(ref-avg[i]);"
-        "var turns=Math.round(delta/pitch*8)/8;"
-        "var dir=mode==='tighten'?'" N_("CW") "':'" N_("CCW") "';"
-        "h+='<tr><td>'+labels[i]+'</td><td>'+avg[i].toFixed(3)+'</td><td>';"
-        "if(Math.abs(turns)<0.06)h+='" N_("OK (reference)") "';"
-        "else{var q=Math.floor(turns*4)/4;var e=turns-q;"
-        "var s='';if(q>=0.25)s+=Math.round(q*4)+'/4';"
-        "if(e>=0.1){if(s)s+=' + ';s+='1/8'}"
-        "if(!s)s='1/8';"
-        "h+=s+' '+(turns>0.25?'" N_("turns") "':'" N_("turn") "')+' '+dir}"
-        "h+='</td></tr>'}"
-        "h+='</table>';"
-        "$('screw-result').innerHTML=h}"
 
         /* Config */
         "function pts(a){return (a||[]).map(function(p){return p[0]+','+p[1]}).join('; ')}"
@@ -1341,7 +1312,7 @@ static const char BL_PAGE[] =
         "$('cfg-bt').value=c.bed_c;"
         "$('cfg-scr').value=pts(c.screws);"
         "$('cfg-fix').value=pts(c.fixed);"
-        "$('cfg-k').style.display=c.klipper?'':'none';"
+        "$('cfg-k').style.display=c.klipper?'':'none';$('cfg-m').style.display=c.klipper?'none':'';"
         "if(c.klipper){var sel=$('cfg-pm'),names=(c.profiles||[]).slice();"
         "if(c.print_mesh&&names.indexOf(c.print_mesh)<0)names.push(c.print_mesh);"
         "sel.innerHTML='<option value=\"\">" N_("the one the printer loads") "'+(c.boot_mesh?' ('+c.boot_mesh+')':'')+'</option>'"

@@ -34,6 +34,11 @@ typedef struct {
                             * keepalive: a move that waits for room in a full planner */
     int slow_ms;
     bool dead;           /* receives, never answers */
+    /* The SD card: reads that reach byte read_fail_at of a file fail
+     * (EIO) read_fails times in all, after handing out what lies before it,
+     * as fdm02's card did on 27.11.26 (sdmmc timeout 0x107) */
+    long read_fail_at;
+    int read_fails;
 } sim_cfg_t;
 
 extern sim_cfg_t sim_cfg;
@@ -63,6 +68,9 @@ void sim_log_clear(void);
  * limit_us of simulated time pass: vTaskDelay() leaves the loop with longjmp.
  * Returns true if stop() did */
 bool sim_run_task(void (*task)(void *), bool (*stop)(void), int64_t limit_us);
+
+/* The one file on the simulated SD card, opened as /sdcard/<name> */
+void sim_card_file(const char *name, const char *text);
 
 /* Nonzero to echo the log to stdout as it is written */
 extern int sim_verbose;

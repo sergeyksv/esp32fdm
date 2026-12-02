@@ -37,6 +37,18 @@ static const char *TAG = "host_print";
 /* Wait for user (M0/M1 in the file) */
 #define HOLD_SEND_ATTEMPTS    15     /* M400 can outlast several busy: cooldowns */
 
+/* A read from the SD card that fails (fdm02, 27.11.26: one sdmmc timeout, 0x107,
+ * and the print counted as complete with 5000 lines to go): the file is opened
+ * again and read on from the start of the line, after these waits; then the
+ * print pauses and the hub hears of it */
+static const int READ_RETRY_MS[] = { 500, 1000, 2000, 5000, 10000 };
+#define READ_RETRIES (int)(sizeof(READ_RETRY_MS) / sizeof(READ_RETRY_MS[0]))
+
+/* The PC tests open the file through their own card */
+#ifndef HP_FOPEN
+#define HP_FOPEN fopen
+#endif
+
 /* ---- Host print state ---- */
 
 typedef struct {
@@ -57,7 +69,11 @@ typedef struct {
     int z_pending_cu;   /* Tapped, waiting for the printer to be ready */
 
     /* File I/O */
-    FILE *file;
+    FILE *file;         /* NULL between a failed read and the next try */
+    char path[128];     /* To open it again after a read error; "" for a script */
+    long file_pos;      /* Of the next line to read */
+    int read_tries;     /* Failed reads since the last line that came whole */
+    int64_t read_retry_us;
     char *script;       /* Built-in script the file reads from (fmemopen), or NULL */
     host_script_done_t done;    /* Told how the script ended */
     int done_arg;
@@ -653,6 +669,10 @@ static void start_common(FILE *f, char *script, const char *filename, const char
     ESP_LOGI(TAG, "Host print starting: %s", filename);
 
     s_hp.file = f;
+    strlcpy(s_hp.path, scan_path ? scan_path : "", sizeof(s_hp.path));
+    s_hp.file_pos = 0;
+    s_hp.read_tries = 0;
+    s_hp.read_retry_us = 0;
     s_hp.script = script;
     s_hp.done = NULL;
     s_hp.printing = true;
@@ -752,7 +772,7 @@ void hp_cmd_start(const char *filename)
     char path[128];
     snprintf(path, sizeof(path), "/sdcard/%s", filename);
 
-    FILE *f = fopen(path, "r");
+    FILE *f = HP_FOPEN(path, "r");
     if (!f) {
         ESP_LOGE(TAG, "Failed to open %s", path);
         return;
@@ -911,6 +931,52 @@ void hp_cmd_cancel(void)
 
 /* ---- Host print streaming loop ---- */
 
+/** A read from the card failed: close the file and try again from the start
+ *  of the line, or after the last try pause and tell the hub */
+static void read_failed(void)
+{
+    if (!s_hp.path[0]) {
+        ESP_LOGE(TAG, "Read error in %s -- cancelling", s_hp.filename);
+        host_print_finish(true);
+        return;
+    }
+    if (s_hp.file) {
+        fclose(s_hp.file);
+        s_hp.file = NULL;
+    }
+    if (s_hp.read_tries < READ_RETRIES) {
+        int ms = READ_RETRY_MS[s_hp.read_tries++];
+        ESP_LOGW(TAG, "SD read failed at byte %ld (line %ld), again in %d ms",
+                 s_hp.file_pos, (long)s_hp.lines_sent + 1, ms);
+        s_hp.read_retry_us = esp_timer_get_time() + ms * 1000LL;
+        return;
+    }
+    ESP_LOGE(TAG, "SD read failed %d times at line %ld -- pausing",
+             READ_RETRIES + 1, (long)s_hp.lines_sent + 1);
+    s_hp.read_tries = 0;            /* Continue tries the whole series again */
+    s_hp.read_retry_us = 0;
+    char msg[48];
+    snprintf(msg, sizeof(msg), "%ld", (long)s_hp.lines_sent + 1);
+    hub_client_send_event(HUB_EVENT_SD_READ_ERROR, msg, s_hp.filename);
+    hp_cmd_pause(true, false);
+}
+
+/** Open the file again after a failed read.  False if it is not there yet. */
+static bool read_reopen(void)
+{
+    if (s_hp.file) return true;
+    if (!s_hp.path[0] || esp_timer_get_time() < s_hp.read_retry_us) return false;
+    FILE *f = HP_FOPEN(s_hp.path, "r");
+    if (f && fseek(f, s_hp.file_pos, SEEK_SET) == 0) {
+        s_hp.file = f;
+        ESP_LOGI(TAG, "SD file open again, on from byte %ld", s_hp.file_pos);
+        return true;
+    }
+    if (f) fclose(f);
+    read_failed();
+    return false;
+}
+
 /* Beeps one at a time from the tick, not in a loop: some printers (the
  * Neptune 3 Pro) drop an M300 that arrives while one is playing, so they
  * need a gap, and Continue and the Z taps must not wait for it. */
@@ -953,6 +1019,8 @@ void hp_tick(void)
      * don't send commands.  Streaming resumes when USB reconnects. */
     if (!marlin_is_connected()) return;
 
+    if (!read_reopen()) return;     /* After a read error: no pending line then */
+
     int lines_this_batch = 0;
     char line[256];
 
@@ -968,18 +1036,29 @@ void hp_tick(void)
             strncpy(line, s_hp.pending_line, sizeof(line));
             s_hp.has_pending = false;
         } else {
-            if (!fgets(line, sizeof(line), s_hp.file)) {
+            /* A read error ends fgets() like the end of the file, or
+             * leaves a piece of the line: ferror() tells them apart */
+            bool got = fgets(line, sizeof(line), s_hp.file) != NULL;
+            if (ferror(s_hp.file)) {
+                read_failed();
+                break;
+            }
+            if (!got) {
                 /* EOF -- print complete */
                 host_print_finish(false);
                 break;
             }
+            size_t ln = strlen(line);
+            s_hp.file_pos += (long)ln;
+            s_hp.read_tries = 0;
 
             /* Strip newline and detect truncated (split) long lines.
              * fgets fills the buffer without a newline when the line
              * is longer than sizeof(line)-1.  The continuations of
-             * such lines must be skipped until we see a newline. */
-            size_t ln = strlen(line);
-            bool has_newline = (ln > 0 && (line[ln-1] == '\n' || line[ln-1] == '\r'));
+             * such lines must be skipped until we see a newline.
+             * The last line of a file may have no newline either. */
+            bool has_newline = (ln > 0 && (line[ln-1] == '\n' || line[ln-1] == '\r')) ||
+                               feof(s_hp.file);
             while (ln > 0 && (line[ln-1] == '\n' || line[ln-1] == '\r'))
                 line[--ln] = '\0';
 

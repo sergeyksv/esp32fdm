@@ -163,6 +163,15 @@ class HubTest(unittest.TestCase):
         self.assertIn("кончился филамент", text)
         self.assertNotIn("дежурную", text)
 
+    def test_sd_read_error(self):
+        self.assertEqual(self.post(event(type="sd_read_error", message="42496",
+                                         filename="part.gcode")), 200)
+        text = self.tg.messages[0]["text"]
+        self.assertIn("SD-карта", text)
+        self.assertIn("Строка 42496", text)
+        self.assertIn("Файл: part.gcode", text)
+        self.assertIn("http://fdm03.lan/print", text)
+
     def test_obico_pause(self):
         self.assertEqual(self.post(event(type="obico_pause", message="",
                                          filename="part.gcode")), 200)

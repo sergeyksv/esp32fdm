@@ -34,7 +34,7 @@ HOSTNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 DEVICE_ID_RE = re.compile(r"^[0-9a-f]{12}$")
 EVENT_TYPES = ("hold", "hold_timeout", "test", "updated", "update_failed", "maintenance",
                "maintenance_skipped", "stack_low", "obico_pause", "nozzle_standby",
-               "print_check", "filament_runout")
+               "print_check", "filament_runout", "sd_read_error")
 
 # Board status, for the dashboard
 STATES = ("idle", "printing", "paused", "hold", "error", "no_printer")
@@ -105,6 +105,10 @@ def format_message(event, domain):
     elif kind == "filament_runout":
         lines = [f"🧵 {name}: кончился филамент, печать на паузе",
                  f"Если никто не подойдёт, сопло перейдёт на дежурную температуру: {text}" if text else ""]
+    elif kind == "sd_read_error":
+        lines = [f"💾 {name}: SD-карта на плате не читается, печать на паузе",
+                 f"Строка {text}" if text else "",
+                 "Можно переставить карту и нажать «Продолжить»: печать пойдёт с той же строки"]
     elif kind == "obico_pause":
         lines = [f"🍝 {name}: Obico заметил сбой печати и поставил её на паузу", text]
     else:
@@ -113,7 +117,7 @@ def format_message(event, domain):
     if filename:
         lines.append(f"Файл: {filename}")
     if kind in ("hold", "test", "maintenance", "maintenance_skipped", "obico_pause", "nozzle_standby",
-                "print_check", "filament_runout"):
+                "print_check", "filament_runout", "sd_read_error"):
         link = device_link(device, domain,
                            "/maintenance" if kind.startswith("maintenance") else "/print")
         if link:

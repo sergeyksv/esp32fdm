@@ -371,6 +371,87 @@ static void t_guard_runout(void)
     guard_off();
 }
 
+/* ---- A file from the SD card whose reads fail (fdm02, 27.11.26) ---- */
+
+#define CARD_LINES 300
+
+static const char *card_text(void)
+{
+    static char text[CARD_LINES * 24];
+    size_t n = (size_t)snprintf(text, sizeof(text), "M83\n");
+    for (int i = 1; i <= CARD_LINES; i++)
+        n += (size_t)snprintf(text + n, sizeof(text) - n, "G1 X%d E0.1\n", i);
+    return text;
+}
+
+/* The file's end (M77 goes out only there, and the state is cleared after it)
+ * or a pause */
+static bool file_ended(void) { return sim_tx_count_of("M77") > 0 && !g_state.host_printing; }
+static bool file_stopped(void) { return g_state.opstate == PRINTER_PAUSED || file_ended(); }
+
+static void run_file(void)
+{
+    sim_run_task(printer_comm_task, file_stopped, 600 * 1000000LL);
+}
+
+/* Every line of the file went out once, in order */
+static void check_all_lines_once(void)
+{
+    int last = -1;
+    for (int i = 1; i <= CARD_LINES; i++) {
+        char p[24];
+        snprintf(p, sizeof(p), "G1 X%d E", i);
+        int n = sim_tx_count_of(p), at = tx_index(p, 0);
+        CHECK(n == 1, "line %d sent %d times", i, n);
+        CHECK(at > last, "line %d out of order", i);
+        if (n != 1 || at <= last) return;
+        last = at;
+    }
+}
+
+static void t_sd_read_error_retried(void)
+{
+    sim_card_file("part.gcode", card_text());
+    sim_cfg.read_fail_at = 2000 + 5;    /* In the middle of a line */
+    sim_cfg.read_fails = 2;
+    CHECK(hp_start("part.gcode") == ESP_OK, "print not queued");
+    run_file();
+    CHECK(sim_tx_count_of("M77") == 1, "the print did not end");
+    CHECK(g_state.last_host_completed, "not completed");
+    CHECK(sim_log_has("again in"), "no retry in the log");
+    check_all_lines_once();
+}
+
+static void t_sd_read_error_pauses(void)
+{
+    sim_card_file("part.gcode", card_text());
+    sim_cfg.read_fail_at = 2000 + 5;
+    sim_cfg.read_fails = 1000;          /* The card does not come back */
+    CHECK(hp_start("part.gcode") == ESP_OK, "print not queued");
+    run_file();
+    CHECK(g_state.opstate == PRINTER_PAUSED, "not paused (state %d)", g_state.opstate);
+    CHECK(sim_tx_count_of("M77") == 0, "the print ended on a read error");
+    CHECK(sim_log_has("pausing"), "no pause in the log");
+    CHECK(sim_log_has("event 12: "), "no sd_read_error event to the hub");
+    /* The card is back (reseated): Continue reads on from the same line */
+    sim_cfg.read_fails = 0;
+    printer_cmd_t resume = { .type = PCMD_RESUME };
+    CHECK(printer_comm_send_cmd(&resume) == ESP_OK, "resume not queued");
+    sim_run_task(printer_comm_task, file_ended, 600 * 1000000LL);
+    CHECK(sim_tx_count_of("M77") == 1, "the print did not end after Continue");
+    CHECK(g_state.last_host_completed, "not completed");
+    check_all_lines_once();
+}
+
+static void t_last_line_without_newline(void)
+{
+    sim_card_file("part.gcode", "M83\nG1 X1 E0.1\nG1 X2 E0.1");
+    CHECK(hp_start("part.gcode") == ESP_OK, "print not queued");
+    run_file();
+    CHECK(sim_tx_count_of("M77") == 1, "the print did not end");
+    CHECK(sim_tx_count_of("G1 X2 E0.1") == 1, "the last line was not sent");
+}
+
 /* ================= Known problems (the behaviour we want) ================= */
 
 static void k_homing_on_holding_printer(void)
@@ -473,6 +554,9 @@ static const test_t TESTS[] = {
     TEST(t_guard_during_print, "guard: a wait in the print goes to standby after 10 min, no purge"),
     TEST(t_guard_leaves_pla, "guard: PLA (standby 0) is left alone"),
     TEST(t_guard_runout, "guard: a runout pause goes to standby after 10 min, resume heats first"),
+    TEST(t_sd_read_error_retried, "SD: a failed read is tried again from the line's start (fdm02)"),
+    TEST(t_sd_read_error_pauses, "SD: a card that does not come back pauses the print, Continue reads on"),
+    TEST(t_last_line_without_newline, "SD: the last line without a newline is sent"),
     TEST(t_guard_obico_pause, "guard: a pause from Obico goes to standby, resume heats first"),
     KNOWN(k_homing_on_holding_printer, "G28 on a printer that holds its answers (fdm05)"),
     KNOWN(k_late_ok_not_taken_by_next_command, "a timed-out G28's late ok is not taken by the next command"),

@@ -23,6 +23,7 @@ typedef enum {
     HUB_EVENT_NOZZLE_STANDBY, /* a wait went on: the nozzle went down to standby; message "245° → 160°" */
     HUB_EVENT_PRINT_CHECK,   /* a print started with a check failed (Z offset, mesh profile); message lists them */
     HUB_EVENT_FILAMENT_RUNOUT, /* the filament ran out, the print is paused; message "245° → 160°, 10 min" or "" */
+    HUB_EVENT_SD_READ_ERROR, /* the SD card failed to read the file being printed, the print is paused; message the line */
 } hub_event_type_t;
 
 /** Start the sender task.  Events sent before this call are dropped. */

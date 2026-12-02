@@ -66,6 +66,7 @@ static const char *event_type_name(hub_event_type_t type)
     case HUB_EVENT_NOZZLE_STANDBY: return "nozzle_standby";
     case HUB_EVENT_PRINT_CHECK: return "print_check";
     case HUB_EVENT_FILAMENT_RUNOUT: return "filament_runout";
+    case HUB_EVENT_SD_READ_ERROR: return "sd_read_error";
     default:                     return "test";
     }
 }
