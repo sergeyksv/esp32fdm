@@ -28,6 +28,12 @@ static const char *TAG = "klipper";
 #define POLL_INTERVAL_MS    4000
 #define POLL_HOLD_MS        2000    /* While waiting for the user: Z and Continue show sooner */
 #define POLL_AFTER_CMD_MS   500
+/* A print or a pause outlives this long without an answer from Moonraker.
+ * One lost request (Wi-Fi, fdm14/19/21/23 on 2.6, several boards at once)
+ * showed as the print's end and a new start: a print counted, the light off
+ * and on, the Z taps' limit reset, maintenance_skipped and print_check sent
+ * mid-print.  A host that reboots is gone for longer. */
+#define DOWN_KEEP_ACTIVE_US (60 * 1000000LL)
 #define HTTP_TIMEOUT_MS     5000
 #define CMD_TIMEOUT_MS      10000
 #define HTTP_BUF_SIZE       16384   /* The bed mesh with its saved profiles (11x11 each) */
@@ -1173,6 +1179,8 @@ static bool klipper_tick(void)
     return sent;
 }
 
+static int64_t s_unreachable_since_us;   /* First failed poll in a row, 0 = answering */
+
 static void klipper_poll_task(void *arg)
 {
     ESP_LOGI(TAG, "Klipper polling task started → %s:%u", s_host, s_port);
@@ -1203,7 +1211,21 @@ static void klipper_poll_task(void *arg)
         }
         xSemaphoreGive(s_http_mutex);
 
-        if (status < 0) {
+        /* Moonraker did not answer.  During a print or a pause that is most
+         * likely one lost request (Wi-Fi), while the printer goes on: taken
+         * as is, it ended the print here and the next answer started a new
+         * one.  Such a gap changes nothing until it has lasted a while. */
+        int64_t now_us = esp_timer_get_time();
+        if (status >= 0) s_unreachable_since_us = 0;
+        else if (!s_unreachable_since_us) s_unreachable_since_us = now_us;
+        xSemaphoreTake(s_state_mutex, portMAX_DELAY);
+        bool active = s_state.opstate == PRINTER_PRINTING || s_state.opstate == PRINTER_PAUSED;
+        xSemaphoreGive(s_state_mutex);
+        bool gap = status < 0 && active && now_us - s_unreachable_since_us < DOWN_KEEP_ACTIVE_US;
+
+        if (gap) {
+            ESP_LOGW(TAG, "Moonraker did not answer, still taken as printing");
+        } else if (status < 0) {
             /* Moonraker unreachable */
             xSemaphoreTake(s_state_mutex, portMAX_DELAY);
             s_state.opstate = PRINTER_DISCONNECTED;
@@ -1220,7 +1242,7 @@ static void klipper_poll_task(void *arg)
             ESP_LOGW(TAG, "Moonraker returned HTTP %d", status);
         }
 
-        if (status != 200) {
+        if (status != 200 && !gap) {
             s_was_down = true;
             s_objects_checked = false;      /* A Klipper restart may bring new macros */
             /* A restart puts the position at 0: unhomed, it is not known any more */

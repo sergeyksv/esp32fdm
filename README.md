@@ -152,7 +152,7 @@ Requires Chrome or Edge (Web Serial API). Connect the board via the **right USB-
 - Responsive nav: Cam, SD, Term (Marlin only), Utils (Marlin only), Logs, Settings; on a phone it folds into a menu button
 
 ### Print Statistics
-- **Print hours and print count** per printer (completed / cancelled), kept on the board: Marlin on the Kobra has no print counter (`M78`), so the board counts the time spent printing, without pauses and waits, for host prints and the printer's own SD prints alike. Cold pull and filament change do not count. A Klipper board takes the hours and jobs from Moonraker's history the first time it sees the printer, and Klipper says whether a print completed
+- **Print hours and print count** per printer (completed / cancelled), kept on the board: Marlin on the Kobra has no print counter (`M78`), so the board counts the time spent printing, without pauses and waits, for host prints and the printer's own SD prints alike. Cold pull and filament change do not count. A Klipper board takes the hours and jobs from Moonraker's history the first time it sees the printer, and Klipper says whether a print completed; a moment without an answer from Moonraker during a print is not taken as its end
 - Starting values can be entered in Settings for a printer that was used before the board; the hub tile of an idle printer shows its hours
 
 ### Maintenance
