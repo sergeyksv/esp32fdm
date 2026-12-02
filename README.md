@@ -210,7 +210,7 @@ idf.py -p /dev/ttyUSB0 flash monitor
 
 Or skip `menuconfig` entirely — on first boot with no saved credentials, the board starts in AP mode with a captive portal for WiFi setup.
 
-**Which build is installed.** `FW_VERSION` in `main/version.h` (2.6) changes with a release. Every build also gets a stamp, `16.11.26 14:32 deee079+`: build time, commit, and `+` if there were uncommitted changes (`tools/build_stamp.py`), so boards flashed between releases can be told apart. It is shown in the page footer, `/api/status` (`version`, `build`), the hub's tiles, the pending update on the settings page, and the hub's "updated" message.
+**Which build is installed.** `FW_VERSION` in `main/version.h` (2.7) changes with a release. Every build also gets a stamp, `16.11.26 14:32 deee079+`: build time, commit, and `+` if there were uncommitted changes (`tools/build_stamp.py`), so boards flashed between releases can be told apart. It is shown in the page footer, `/api/status` (`version`, `build`), the hub's tiles, the pending update on the settings page, and the hub's "updated" message.
 
 ## Configuration
 

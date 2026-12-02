@@ -7,3 +7,4 @@ dependencies.lock
 .cache/
 telegram.env
 __pycache__/
+build-release/

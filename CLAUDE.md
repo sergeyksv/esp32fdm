@@ -69,6 +69,7 @@ main/
 i18n/                   — <lang>.po translations and messages.pot (tools/i18n.py update / init / stats)
 tools/i18n.py           — Extracts marked text, refreshes .po files, builds i18n_tables.c at build time
 tools/klipper/          — Klipper config added to printers (FDM_LIGHT for the Neptune 4 Max top light: neptune4-esp32fdm.cfg for Elegoo's 2024 image, neptune4-2025-esp32fdm.cfg for the 2025 one)
+tools/release.sh        — Builds what is published (docs/firmware for the web installer, GitHub releases) in build-release/ with the Wi-Fi reset to its defaults, refuses if this machine's SSID or password is in an image (they were in every published image up to 2.4), sets docs/manifest.json's version
 tools/build_stamp.py    — Writes build_info.c (FW_BUILD: build time, commit, + if uncommitted) on every build
   Kconfig.projbuild     — Menuconfig options
 hub/                    — Notification hub: LAN service that forwards events to Telegram (see hub/README.md)
