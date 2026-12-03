@@ -59,6 +59,9 @@ extern printer_state_t   g_state;
 /** Cooldown timestamp — set by busy: handler, checked by host_print to defer */
 extern int64_t s_cmd_cooldown_until_us;
 
+/** The printer has a bed mesh: a host print sends M420 S1 after each G28 */
+extern bool g_has_bed_mesh;
+
 /** Commands Marlin reported as unknown (numeric codes, e.g. 73 for M73) */
 extern uint16_t s_unsupported_cmds[UNSUPPORTED_CMD_MAX];
 extern int s_unsupported_count;

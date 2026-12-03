@@ -1131,6 +1131,13 @@ void printer_comm_query_probe_offset(void)
     s_m290_queried = false;
 }
 
+bool g_has_bed_mesh;
+
+void printer_comm_set_bed_mesh(bool has)
+{
+    g_has_bed_mesh = has;
+}
+
 esp_err_t printer_comm_send_cmd(const printer_cmd_t *cmd)
 {
     if (s_simulate) {

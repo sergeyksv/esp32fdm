@@ -83,6 +83,9 @@ typedef struct {
     /* Pending line (deferred on busy) */
     char pending_line[256];
     bool has_pending;
+    bool level_on;      /* M420 S1 due: a G28 was sent (it turns leveling off, and
+                         * whether it turns it on again depends on the firmware: the
+                         * Kobra 2 Neo keeps M420 S0 in its EEPROM) */
     bool line_truncated;
 
     /* Layer tracking */
@@ -688,6 +691,7 @@ static void start_common(FILE *f, char *script, const char *filename, const char
     s_hp.start_us = esp_timer_get_time();
     s_hp.pause_elapsed_us = 0;
     s_hp.has_pending = false;
+    s_hp.level_on = false;
     s_hp.line_truncated = false;
     strncpy(s_hp.filename, filename, sizeof(s_hp.filename) - 1);
     s_hp.filename[sizeof(s_hp.filename) - 1] = '\0';
@@ -1031,6 +1035,18 @@ void hp_tick(void)
          * take over a second, and Z is tuned by eye while it prints. */
         z_flush();
 
+        if (s_hp.level_on) {
+            if (!send_query_numbered("M420 S1")) {
+                if (esp_timer_get_time() < s_cmd_cooldown_until_us) break;  /* busy: again */
+                ESP_LOGE(TAG, "M420 S1 failed after retries, aborting host print");
+                host_print_finish(true);
+                break;
+            }
+            s_hp.level_on = false;
+            lines_this_batch++;
+            continue;
+        }
+
         /* Use pending line from previous failed send, or read new */
         if (s_hp.has_pending) {
             strncpy(line, s_hp.pending_line, sizeof(line));
@@ -1216,6 +1232,9 @@ void hp_tick(void)
         s_hp.lines_sent++;
         lines_this_batch++;
         track_e(line);
+        if (g_has_bed_mesh && (line[0] == 'G' || line[0] == 'g') && line[1] == '2' && line[2] == '8' &&
+            (line[3] == '\0' || line[3] == ' '))
+            s_hp.level_on = true;
 
         /* Update progress */
         xSemaphoreTake(g_state_mutex, portMAX_DELAY);

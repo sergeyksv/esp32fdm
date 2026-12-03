@@ -116,6 +116,10 @@ esp_err_t printer_comm_send_cmd(const printer_cmd_t *cmd);
 /** Marlin: read the probe Z offset (M290) again at the next idle poll */
 void printer_comm_query_probe_offset(void);
 
+/** Marlin: the printer has a bed mesh (the board has seen one), so a host
+ *  print turns leveling on after every G28 instead of trusting the firmware */
+void printer_comm_set_bed_mesh(bool has);
+
 /**
  * Enable/disable simulation mode.
  * When enabled, get_state returns fake printer data (printing, temps, progress).

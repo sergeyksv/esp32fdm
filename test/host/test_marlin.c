@@ -56,6 +56,7 @@ static void setup(void)
     s_line_callback = NULL;
     s_polling_suppressed = false;
     memset(&g_state, 0, sizeof(g_state));
+    g_has_bed_mesh = false;
 }
 
 /* Sends one command the way the printer task does, returns its result and
@@ -97,6 +98,27 @@ static int run_script(const char *text, int64_t limit_s)
 }
 
 /* ================= What works now ================= */
+
+static int tx_index(const char *prefix, int n);
+
+/* Leveling on after every G28 when the printer has a mesh, whatever its
+ * firmware does (the Kobra 2 Neo keeps M420 S0 in its EEPROM) */
+static void t_level_after_g28(void)
+{
+    g_has_bed_mesh = true;
+    int r = run_script("G28\nG1 X10 F3000\nG28 Z\nG1 X20\n", 1200);
+    CHECK(r == 1, "script did not complete (%d)", r);
+    CHECK(sim_tx_count_of("M420 S1") == 2, "M420 S1 sent %d times", sim_tx_count_of("M420 S1"));
+    int h = tx_index("G28", 0), l = tx_index("M420 S1", 0), m = tx_index("G1 X10", 0);
+    CHECK(h >= 0 && h < l && l < m, "not between G28 and the next line (%d %d %d)", h, l, m);
+}
+
+static void t_no_level_without_mesh(void)
+{
+    int r = run_script("G28\nG1 X10 F3000\n", 1200);
+    CHECK(r == 1, "script did not complete (%d)", r);
+    CHECK(sim_tx_count_of("M420") == 0, "M420 sent without a mesh");
+}
 
 static void t_instant_command(void)
 {
@@ -536,6 +558,8 @@ typedef struct { const char *name; void (*fn)(void); bool known; } test_t;
 
 static const test_t TESTS[] = {
     TEST(t_instant_command, "an ordinary command is answered at once"),
+    TEST(t_level_after_g28, "a host print turns leveling on after every G28"),
+    TEST(t_no_level_without_mesh, "no M420 without a mesh seen"),
     TEST(t_m105_temperatures, "M105 fills in the temperatures"),
     TEST(t_homing_20s, "homing that answers in 20 s"),
     TEST(t_homing_long_with_keepalive, "homing over 240 s with busy keepalive"),

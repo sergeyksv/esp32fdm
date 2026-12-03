@@ -2,395 +2,411 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: main/bedlevel.c:669
+#: main/bedlevel.c:710 main/bedlevel.c:752
 msgid "Probing already in progress"
 msgstr ""
 
-#: main/bedlevel.c:675
+#: main/bedlevel.c:716
 msgid "Cannot probe while printing"
 msgstr ""
 
-#: main/bedlevel.c:686 main/cold_pull.c:178 main/filament.c:158
+#: main/bedlevel.c:727 main/bedlevel.c:756 main/cold_pull.c:178 main/filament.c:158
 msgid "The printer must be connected and idle."
 msgstr ""
 
-#: main/bedlevel.c:689
+#: main/bedlevel.c:730
 msgid "Choose the mesh for printing in the bed configuration."
 msgstr ""
 
-#: main/bedlevel.c:690 main/cold_pull.c:194 main/filament.c:181
+#: main/bedlevel.c:731 main/cold_pull.c:194 main/filament.c:181
 msgid "Could not start, try again."
 msgstr ""
 
-#: main/bedlevel.c:699
+#: main/bedlevel.c:740
 msgid "Failed to start probe task"
 msgstr ""
 
-#: main/bedlevel.c:765
+#: main/bedlevel.c:759 main/print_checks.c:254 main/print_page.c:126 main/print_page.c:133
+msgid "Not sent, try again"
+msgstr ""
+
+#: main/bedlevel.c:826
 msgid "G28 failed: %s"
 msgstr ""
 
-#: main/bedlevel.c:766
+#: main/bedlevel.c:827
 msgid "G29 failed: %s"
 msgstr ""
 
-#: main/bedlevel.c:767
+#: main/bedlevel.c:828
 msgid "Probing was stopped"
 msgstr ""
 
-#: main/bedlevel.c:768
+#: main/bedlevel.c:829
 msgid "Probing did not start"
 msgstr ""
 
-#: main/bedlevel.c:769
+#: main/bedlevel.c:830
 msgid "Klipper did not save the mesh to profile %s"
 msgstr ""
 
-#: main/bedlevel.c:771
+#: main/bedlevel.c:832
 msgid "Klipper has no new mesh"
 msgstr ""
 
-#: main/bedlevel.c:771
+#: main/bedlevel.c:832
 msgid "No mesh found in G29 output"
 msgstr ""
 
-#: main/bedlevel.c:996 main/bedlevel.c:1359 main/httpd.c:926 main/print_page.c:78
+#: main/bedlevel.c:1057 main/bedlevel.c:1433 main/httpd.c:926 main/print_page.c:78
 msgid "Bed Leveling"
 msgstr ""
 
-#: main/bedlevel.c:1008
+#: main/bedlevel.c:1061
+msgid "Save to EEPROM (M500)"
+msgstr ""
+
+#: main/bedlevel.c:1071
 msgid "Prev"
 msgstr ""
 
-#: main/bedlevel.c:1010
+#: main/bedlevel.c:1073
 msgid "Next"
 msgstr ""
 
-#: main/bedlevel.c:1017
+#: main/bedlevel.c:1080
 msgid "Bed Configuration"
 msgstr ""
 
-#: main/bedlevel.c:1018
+#: main/bedlevel.c:1081
 msgid "Bed width (mm):"
 msgstr ""
 
-#: main/bedlevel.c:1020
+#: main/bedlevel.c:1083
 msgid "Bed height (mm):"
 msgstr ""
 
-#: main/bedlevel.c:1022
+#: main/bedlevel.c:1085
 msgid "Screw spacing (mm):"
 msgstr ""
 
-#: main/bedlevel.c:1024
+#: main/bedlevel.c:1087
 msgid "Screw pitch (mm/rot):"
 msgstr ""
 
-#: main/bedlevel.c:1027
+#: main/bedlevel.c:1090
 msgid "Clockwise:"
 msgstr ""
 
-#: main/bedlevel.c:1029
+#: main/bedlevel.c:1092
 msgid "lowers the bed"
 msgstr ""
 
-#: main/bedlevel.c:1030
+#: main/bedlevel.c:1093
 msgid "raises the bed"
 msgstr ""
 
-#: main/bedlevel.c:1032
+#: main/bedlevel.c:1095
 msgid "Turn in steps of:"
 msgstr ""
 
-#: main/bedlevel.c:1036
+#: main/bedlevel.c:1099
 msgid "1/3 for a knob with three lobes"
 msgstr ""
 
-#: main/bedlevel.c:1037
+#: main/bedlevel.c:1100
 msgid "Origin (0,0) corner:"
 msgstr ""
 
-#: main/bedlevel.c:1039
+#: main/bedlevel.c:1102
 msgid "Front-Left"
 msgstr ""
 
-#: main/bedlevel.c:1040
+#: main/bedlevel.c:1103
 msgid "Front-Right"
 msgstr ""
 
-#: main/bedlevel.c:1041
+#: main/bedlevel.c:1104
 msgid "Back-Left"
 msgstr ""
 
-#: main/bedlevel.c:1042
+#: main/bedlevel.c:1105
 msgid "Back-Right"
 msgstr ""
 
-#: main/bedlevel.c:1045
+#: main/bedlevel.c:1108
 msgid "Probe at bed temperature:"
 msgstr ""
 
-#: main/bedlevel.c:1047
+#: main/bedlevel.c:1110
 msgid "0 = cold"
 msgstr ""
 
-#: main/bedlevel.c:1048
+#: main/bedlevel.c:1111
 msgid "Mesh for printing:"
 msgstr ""
 
-#: main/bedlevel.c:1051
+#: main/bedlevel.c:1114
 msgid "Screws (X,Y; X,Y; ...):"
 msgstr ""
 
-#: main/bedlevel.c:1053
+#: main/bedlevel.c:1116
 msgid "Fixed supports (X,Y; ...):"
 msgstr ""
 
-#: main/bedlevel.c:1055
+#: main/bedlevel.c:1118
 msgid "Nozzle coordinates over each screw. Fixed supports cannot be turned: the screws are set to the line or plane through them. Without fixed supports the screws are set to their middle height."
 msgstr ""
 
-#: main/bedlevel.c:1058
+#: main/bedlevel.c:1121
 msgid "Marlin reports the mesh without coordinates: its points are taken to be in the middle of equal cells across the bed. Without screws entered, four in a square of the screw spacing around the bed centre."
 msgstr ""
 
-#: main/bedlevel.c:1061
+#: main/bedlevel.c:1124
 msgid "Save Config"
 msgstr ""
 
-#: main/bedlevel.c:1112
+#: main/bedlevel.c:1175
 msgid "back"
 msgstr ""
 
-#: main/bedlevel.c:1112
+#: main/bedlevel.c:1175
 msgid "front"
 msgstr ""
 
-#: main/bedlevel.c:1113 main/print_page.c:191
+#: main/bedlevel.c:1176 main/print_page.c:191
 msgid "left"
 msgstr ""
 
-#: main/bedlevel.c:1113
+#: main/bedlevel.c:1176
 msgid "right"
 msgstr ""
 
-#: main/bedlevel.c:1114
+#: main/bedlevel.c:1177
 msgid "middle"
 msgstr ""
 
-#: main/bedlevel.c:1167
+#: main/bedlevel.c:1230
 msgid "Excellent, nothing to do"
 msgstr ""
 
-#: main/bedlevel.c:1167
+#: main/bedlevel.c:1230
 msgid "Will do: the mesh makes up for it"
 msgstr ""
 
-#: main/bedlevel.c:1168
+#: main/bedlevel.c:1231
 msgid "Needs leveling"
 msgstr ""
 
-#: main/bedlevel.c:1169
+#: main/bedlevel.c:1232
 msgid "Turn the screws"
 msgstr ""
 
-#: main/bedlevel.c:1170
+#: main/bedlevel.c:1233
 msgid "Fix the mechanics first"
 msgstr ""
 
-#: main/bedlevel.c:1175
+#: main/bedlevel.c:1238
 msgid "Unevenness without the tilt:"
 msgstr ""
 
-#: main/bedlevel.c:1175 main/bedlevel.c:1219 main/bedlevel.c:1242 main/bedlevel.c:1243
+#: main/bedlevel.c:1238 main/bedlevel.c:1282 main/bedlevel.c:1305 main/bedlevel.c:1306
 msgid "mm"
 msgstr ""
 
-#: main/bedlevel.c:1176
+#: main/bedlevel.c:1239
 msgid "Tilt:"
 msgstr ""
 
-#: main/bedlevel.c:1177
+#: main/bedlevel.c:1240
 msgid "mm front to back"
 msgstr ""
 
-#: main/bedlevel.c:1177
+#: main/bedlevel.c:1240
 msgid "mm left to right"
 msgstr ""
 
-#: main/bedlevel.c:1178
+#: main/bedlevel.c:1241
 msgid "too much: check the mechanics (wheels, carriage, supports)"
 msgstr ""
 
-#: main/bedlevel.c:1179
+#: main/bedlevel.c:1242
 msgid "the screws take it out"
 msgstr ""
 
-#: main/bedlevel.c:1179
+#: main/bedlevel.c:1242
 msgid "the mesh makes up for it"
 msgstr ""
 
-#: main/bedlevel.c:1180
+#: main/bedlevel.c:1243
 msgid "The screws cannot change a tilt along the fixed supports."
 msgstr ""
 
-#: main/bedlevel.c:1204
+#: main/bedlevel.c:1267
 msgid "Back at the top. Numbers are hundredths of a mm; circles are screws, squares fixed supports."
 msgstr ""
 
-#: main/bedlevel.c:1209
+#: main/bedlevel.c:1272
 msgid "Enter the screw positions in the bed configuration to get what to turn."
 msgstr ""
 
-#: main/bedlevel.c:1210
+#: main/bedlevel.c:1273
 msgid "clockwise"
 msgstr ""
 
-#: main/bedlevel.c:1210
+#: main/bedlevel.c:1273
 msgid "counterclockwise"
 msgstr ""
 
-#: main/bedlevel.c:1212
+#: main/bedlevel.c:1275
 msgid "Screws"
 msgstr ""
 
-#: main/bedlevel.c:1214
+#: main/bedlevel.c:1277
 msgid "Level by:"
 msgstr ""
 
-#: main/bedlevel.c:1215
+#: main/bedlevel.c:1278
 msgid "tightening (clockwise)"
 msgstr ""
 
-#: main/bedlevel.c:1215
+#: main/bedlevel.c:1278
 msgid "the middle height"
 msgstr ""
 
-#: main/bedlevel.c:1215
+#: main/bedlevel.c:1278
 msgid "loosening (counterclockwise)"
 msgstr ""
 
-#: main/bedlevel.c:1217
+#: main/bedlevel.c:1280
 msgid "Where"
 msgstr ""
 
-#: main/bedlevel.c:1217
+#: main/bedlevel.c:1280
 msgid "Off by"
 msgstr ""
 
-#: main/bedlevel.c:1218
+#: main/bedlevel.c:1281
 msgid "Turn"
 msgstr ""
 
-#: main/bedlevel.c:1220
+#: main/bedlevel.c:1283
 msgid "leave it"
 msgstr ""
 
-#: main/bedlevel.c:1221
+#: main/bedlevel.c:1284
 msgid "Corners first, then the screws between them. Probe again after turning: the screws pull on each other."
 msgstr ""
 
-#: main/bedlevel.c:1228
+#: main/bedlevel.c:1291
 msgid "No mesh data"
 msgstr ""
 
-#: main/bedlevel.c:1242
+#: main/bedlevel.c:1305
 msgid "Range:"
 msgstr ""
 
-#: main/bedlevel.c:1243
+#: main/bedlevel.c:1306
 msgid "Max dev:"
 msgstr ""
 
-#: main/bedlevel.c:1244
+#: main/bedlevel.c:1307
 msgid "Std dev:"
 msgstr ""
 
-#: main/bedlevel.c:1245
+#: main/bedlevel.c:1308
 msgid "not saved"
 msgstr ""
 
-#: main/bedlevel.c:1245
+#: main/bedlevel.c:1308
 msgid "profile"
 msgstr ""
 
-#: main/bedlevel.c:1250
+#: main/bedlevel.c:1313
 msgid "The bed is tilted along the fixed supports by"
 msgstr ""
 
-#: main/bedlevel.c:1251
+#: main/bedlevel.c:1314
 msgid "mm. No screw changes that, so there is nothing to turn yet: check what carries the bed (wheels and their eccentric nuts, the carriage) and probe again."
 msgstr ""
 
-#: main/bedlevel.c:1258
-msgid "Probe the bed and save the mesh for printing to profile"
-msgstr ""
-
-#: main/bedlevel.c:1259
-msgid "Klipper restarts afterwards."
-msgstr ""
-
-#: main/bedlevel.c:1259
-msgid "Heat the bed, home and probe it?"
-msgstr ""
-
-#: main/bedlevel.c:1261 main/sdcard_httpd.c:77
-msgid "Starting..."
-msgstr ""
-
-#: main/bedlevel.c:1269 main/bedlevel.c:1346
-msgid "Homing..."
-msgstr ""
-
-#: main/bedlevel.c:1269 main/bedlevel.c:1346
-msgid "Probing..."
-msgstr ""
-
-#: main/bedlevel.c:1274
-msgid "Saved to profile"
-msgstr ""
-
-#: main/bedlevel.c:1275
-msgid "Klipper restarts."
-msgstr ""
-
-#: main/bedlevel.c:1275 main/maintenance.c:727 main/sdcard_httpd.c:128
-msgid "Done"
-msgstr ""
-
-#: main/bedlevel.c:1276 main/ota.c:687 main/sdcard_httpd.c:128 main/terminal.c:154
-msgid "Error:"
-msgstr ""
-
-#: main/bedlevel.c:1276 main/filament.c:54 main/sdcard_httpd.c:85 main/sdcard_httpd.c:98
-msgid "Unknown"
-msgstr ""
-
-#: main/bedlevel.c:1318
-msgid "the one the printer loads"
-msgstr ""
-
-#: main/bedlevel.c:1321
-msgid "The printer loads"
-msgstr ""
-
-#: main/bedlevel.c:1321
-msgid "when it starts"
-msgstr ""
-
-#: main/bedlevel.c:1321
-msgid "Not seen yet which profile the printer loads when it starts"
+#: main/bedlevel.c:1322
+msgid "Saved to EEPROM"
 msgstr ""
 
 #: main/bedlevel.c:1323
+msgid "No M500 seen after this mesh: after the power is switched off, the printer goes back to the mesh in its EEPROM."
+msgstr ""
+
+#: main/bedlevel.c:1332
+msgid "Probe the bed and save the mesh for printing to profile"
+msgstr ""
+
+#: main/bedlevel.c:1333
+msgid "Klipper restarts afterwards."
+msgstr ""
+
+#: main/bedlevel.c:1333
+msgid "Heat the bed, home and probe it?"
+msgstr ""
+
+#: main/bedlevel.c:1335 main/sdcard_httpd.c:77
+msgid "Starting..."
+msgstr ""
+
+#: main/bedlevel.c:1343 main/bedlevel.c:1420
+msgid "Homing..."
+msgstr ""
+
+#: main/bedlevel.c:1343 main/bedlevel.c:1420
+msgid "Probing..."
+msgstr ""
+
+#: main/bedlevel.c:1348
+msgid "Saved to profile"
+msgstr ""
+
+#: main/bedlevel.c:1349
+msgid "Klipper restarts."
+msgstr ""
+
+#: main/bedlevel.c:1349 main/maintenance.c:727 main/sdcard_httpd.c:128
+msgid "Done"
+msgstr ""
+
+#: main/bedlevel.c:1350 main/ota.c:687 main/sdcard_httpd.c:128 main/terminal.c:154
+msgid "Error:"
+msgstr ""
+
+#: main/bedlevel.c:1350 main/filament.c:54 main/sdcard_httpd.c:85 main/sdcard_httpd.c:98
+msgid "Unknown"
+msgstr ""
+
+#: main/bedlevel.c:1392
+msgid "the one the printer loads"
+msgstr ""
+
+#: main/bedlevel.c:1395
+msgid "The printer loads"
+msgstr ""
+
+#: main/bedlevel.c:1395
+msgid "when it starts"
+msgstr ""
+
+#: main/bedlevel.c:1395
+msgid "Not seen yet which profile the printer loads when it starts"
+msgstr ""
+
+#: main/bedlevel.c:1397
 msgid "Save mesh for printing"
 msgstr ""
 
-#: main/bedlevel.c:1325 main/bedlevel.c:1325
+#: main/bedlevel.c:1399 main/bedlevel.c:1399
 msgid "Probe Bed"
 msgstr ""
 
-#: main/bedlevel.c:1340 main/httpd.c:1169
+#: main/bedlevel.c:1414 main/httpd.c:1169
 msgid "Saved!"
 msgstr ""
 
@@ -862,47 +878,47 @@ msgstr ""
 msgid "Rebooting and connecting to WiFi..."
 msgstr ""
 
-#: main/hub_client.c:357
+#: main/hub_client.c:358
 msgid "Notifications"
 msgstr ""
 
-#: main/hub_client.c:360
+#: main/hub_client.c:361
 msgid "Hub URL"
 msgstr ""
 
-#: main/hub_client.c:364
+#: main/hub_client.c:365
 msgid "Address of the notification hub. Leave empty to turn notifications off."
 msgstr ""
 
-#: main/hub_client.c:365
+#: main/hub_client.c:366
 msgid "Send test"
 msgstr ""
 
-#: main/hub_client.c:368 main/print_page.c:198
+#: main/hub_client.c:369 main/print_page.c:198
 msgid "Sending..."
 msgstr ""
 
-#: main/hub_client.c:371
+#: main/hub_client.c:372
 msgid "Delivered"
 msgstr ""
 
-#: main/hub_client.c:372
+#: main/hub_client.c:373
 msgid "Failed, see /logs"
 msgstr ""
 
-#: main/hub_client.c:373
+#: main/hub_client.c:374
 msgid "Save the hub URL first"
 msgstr ""
 
-#: main/hub_client.c:374 main/hub_client.c:375 main/hub_client.c:377
+#: main/hub_client.c:375 main/hub_client.c:376 main/hub_client.c:378
 msgid "No answer"
 msgstr ""
 
-#: main/hub_client.c:400
+#: main/hub_client.c:401
 msgid "URL must start with http://"
 msgstr ""
 
-#: main/hub_client.c:402
+#: main/hub_client.c:403
 msgid "Could not save"
 msgstr ""
 
@@ -1400,10 +1416,6 @@ msgstr ""
 
 #: main/print_checks.c:251 main/print_page.c:424 main/print_page.c:474 main/print_page.c:533
 msgid "The printer is not idle"
-msgstr ""
-
-#: main/print_checks.c:254 main/print_page.c:126 main/print_page.c:133 main/print_page.c:146
-msgid "Not sent, try again"
 msgstr ""
 
 #: main/print_page.c:77

@@ -45,6 +45,7 @@ typedef struct {
     bool has_xy;                /* Klipper: where the points are, so screws can be placed */
     char profile[24];           /* Klipper: the profile it was, "default" for an unsaved probe */
     float x0, y0, x1, y1;       /* mesh_min, mesh_max */
+    int64_t saved_ts;           /* Marlin: when an M500 was seen after this mesh, 0 = not seen */
 } bl_mesh_t;
 
 typedef struct {
@@ -162,6 +163,7 @@ static void save_mesh(const bl_mesh_t *mesh)
     cJSON_AddNumberToObject(root, "min", mesh->min_z);
     cJSON_AddNumberToObject(root, "max", mesh->max_z);
     if (mesh->profile[0]) cJSON_AddStringToObject(root, "pr", mesh->profile);
+    if (mesh->saved_ts) cJSON_AddNumberToObject(root, "sv", (double)mesh->saved_ts);
     if (mesh->has_xy) {
         cJSON_AddNumberToObject(root, "x0", mesh->x0);
         cJSON_AddNumberToObject(root, "y0", mesh->y0);
@@ -220,6 +222,8 @@ static bool load_mesh_file(const char *path, bl_mesh_t *mesh)
     mesh->max_z = cJSON_GetObjectItem(root, "max")->valuedouble;
     cJSON *pr = cJSON_GetObjectItem(root, "pr");
     if (cJSON_IsString(pr)) strlcpy(mesh->profile, pr->valuestring, sizeof(mesh->profile));
+    cJSON *sv = cJSON_GetObjectItem(root, "sv");
+    if (cJSON_IsNumber(sv)) mesh->saved_ts = (int64_t)sv->valuedouble;
     cJSON *x0 = cJSON_GetObjectItem(root, "x0"), *y0 = cJSON_GetObjectItem(root, "y0");
     cJSON *x1 = cJSON_GetObjectItem(root, "x1"), *y1 = cJSON_GetObjectItem(root, "y1");
     if (cJSON_IsNumber(x0) && cJSON_IsNumber(y0) && cJSON_IsNumber(x1) && cJSON_IsNumber(y1)) {
@@ -293,6 +297,30 @@ typedef enum {
 static mesh_parse_state_t s_parse_state = MESH_PARSE_IDLE;
 static bl_mesh_t s_parse_mesh;
 
+/* Marlin keeps a G29 mesh in RAM only: without an M500 the printer is back
+ * to the mesh in its EEPROM after a power cycle (the Neptune 3 Pro does not
+ * save one probed from its screen either).  The board cannot read the EEPROM
+ * without overwriting RAM (M501), so it says only whether it saw an M500
+ * after the last mesh: its own, or the printer's "Settings Stored" line for
+ * one from the terminal, the dashboard or, if the printer echoes it to USB,
+ * its screen. */
+static void mark_mesh_saved(void)
+{
+    if (s_current_mesh.grid_x <= 0 || s_current_mesh.has_xy || s_current_mesh.saved_ts) return;
+    s_current_mesh.saved_ts = (int64_t)time(NULL);
+    save_mesh(&s_current_mesh);     /* The same file, now with "sv" */
+    ESP_LOGI(TAG, "Mesh %lld saved to EEPROM", (long long)s_current_mesh.timestamp);
+}
+
+static bool same_mesh(const bl_mesh_t *a, const bl_mesh_t *b)
+{
+    if (a->grid_x != b->grid_x || a->grid_y != b->grid_y) return false;
+    for (int y = 0; y < a->grid_y; y++)
+        for (int x = 0; x < a->grid_x; x++)
+            if (fabsf(a->data[y][x] - b->data[y][x]) >= 0.0005f) return false;
+    return true;
+}
+
 /**
  * Called from process_line() for every RX line — always active.
  * Detects mesh output from G29 / M420 V regardless of how it was triggered
@@ -302,6 +330,10 @@ static void mesh_parse_line(const char *line)
 {
     switch (s_parse_state) {
     case MESH_PARSE_IDLE:
+        if (strstr(line, "Settings Stored")) {     /* "echo:Settings Stored (622 bytes; crc 1234)" */
+            mark_mesh_saved();
+            break;
+        }
         if (strstr(line, "Leveling Grid:") || strstr(line, "Bed Topography")) {
             memset(&s_parse_mesh, 0, sizeof(s_parse_mesh));
             s_parse_mesh.min_z = 999.0f;
@@ -324,8 +356,12 @@ static void mesh_parse_line(const char *line)
             s_parse_state = MESH_PARSE_IDLE;
             if (s_parse_mesh.grid_y > 0 && s_parse_mesh.grid_x > 0) {
                 s_parse_mesh.timestamp = (int64_t)time(NULL);
+                /* M420 V shows the mesh in RAM: the same one is not unsaved again */
+                if (s_current_mesh.grid_x > 0 && same_mesh(&s_parse_mesh, &s_current_mesh))
+                    s_parse_mesh.saved_ts = s_current_mesh.saved_ts;
                 save_mesh(&s_parse_mesh);
                 s_current_mesh = s_parse_mesh;
+                printer_comm_set_bed_mesh(true);
                 /* A calibration may have measured the Z offset again (the Kobra does) */
                 printer_comm_query_probe_offset();
                 ESP_LOGI(TAG, "Mesh captured: %dx%d, range %.3f..%.3f",
@@ -362,6 +398,18 @@ static void mesh_parse_line(const char *line)
 }
 
 /* ---- Probe task ---- */
+
+/* The end of the board's own probe, the same on every printer: the Neptune 3
+ * Pro leaves its heaters and motors on after G29, the Kobra 2 Neo only its
+ * motors.  Not after a G29 from the screen or a file: the board cannot tell
+ * one in a print's start from one made idle. */
+static void probe_end(void)
+{
+    static const char *const cmds[] = { "M104 S0", "M140 S0", "M84" };
+    for (size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++)
+        if (printer_comm_send_gcode_sync(cmds[i], 10000) != ESP_OK)
+            ESP_LOGW(TAG, "%s after the probe got no answer", cmds[i]);
+}
 
 static void probe_task(void *arg)
 {
@@ -410,13 +458,21 @@ static void probe_task(void *arg)
         ESP_LOGW(TAG, "No mesh found in G29 output");
         s_state = BL_ERROR;
     } else {
-        s_state = BL_DONE;
+        /* Marlin keeps the mesh in RAM only: save it, or a power cycle loses
+         * it.  On the Kobra the Z offset it measured before the mesh goes
+         * with it; the checks before a print still compare that offset. */
+        if (printer_comm_send_gcode_sync("M500", 10000) == ESP_OK) mark_mesh_saved();
+        else ESP_LOGW(TAG, "M500 after the probe got no answer");
     }
+    probe_end();
+    if (found) s_state = BL_DONE;
     task_delete(NULL);
     return;
 
 cleanup:
     printer_comm_set_polling_suppressed(false);
+    probe_end();
+    s_state = BL_ERROR;
     task_delete(NULL);
 }
 
@@ -623,7 +679,8 @@ static esp_err_t klipper_probe_start(bool save)
             n += snprintf(script + n, 384 - n, " PROBE_COUNT=%ld,%ld", count, count);
         n += snprintf(script + n, 384 - n, "\nBED_MESH_PROFILE SAVE=%s", s_save_name);
     }
-    snprintf(script + n, 384 - n, "\nG90\nG1 Z10 F600\n");
+    /* Heaters and motors off, as after a probe on Marlin */
+    snprintf(script + n, 384 - n, "\nG90\nG1 Z10 F600\nM140 S0\nM104 S0\nM84\n");
     s_fetch_mesh = false;
     s_save_config = false;
     return printer_comm_host_print_script(save ? "Bed mesh for printing" : "Bed mesh", script,
@@ -641,6 +698,7 @@ static void mesh_to_json(const bl_mesh_t *mesh, html_buf_t *p)
                         mesh->x0, mesh->y0, mesh->x1, mesh->y1);
     }
     if (mesh->profile[0]) html_buf_printf(p, "\"pr\":\"%s\",", mesh->profile);
+    if (mesh->saved_ts) html_buf_printf(p, "\"sv\":%lld,", (long long)mesh->saved_ts);
     html_buf_printf(p, "\"d\":[");
     for (int y = 0; y < mesh->grid_y; y++) {
         html_buf_printf(p, "%s[", y ? "," : "");
@@ -701,6 +759,26 @@ static esp_err_t bedlevel_probe_handler(httpd_req_t *req)
 
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, "{\"ok\":true}");
+}
+
+/** POST /bedlevel/m500 (Marlin): save the printer's settings, the mesh with
+ *  them, to its EEPROM.  Answers the last mesh's "sv". */
+static esp_err_t bedlevel_m500_handler(httpd_req_t *req)
+{
+    if (is_klipper()) return probe_refuse(req, "Marlin only");
+    if (s_state == BL_HOMING || s_state == BL_PROBING) return probe_refuse(req, _("Probing already in progress"));
+    printer_state_t st;
+    printer_comm_get_state(&st);
+    if (st.opstate != PRINTER_OPERATIONAL || printer_comm_is_host_printing())
+        return probe_refuse(req, _("The printer must be connected and idle."));
+    /* An ok is enough: a printer without EEPROM_CHITCHAT prints no "Settings Stored" */
+    if (printer_comm_send_gcode_sync("M500", 10000) != ESP_OK)
+        return probe_refuse(req, _("Not sent, try again"));
+    mark_mesh_saved();
+    char buf[48];
+    snprintf(buf, sizeof(buf), "{\"ok\":true,\"sv\":%lld}", (long long)s_current_mesh.saved_ts);
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, buf);
 }
 
 static esp_err_t bedlevel_status_handler(httpd_req_t *req)
@@ -997,7 +1075,9 @@ static const char BL_PAGE[] =
 
         "<button id='probe-btn' onclick='probe(0)'></button>"
         " <button id='save-btn' onclick='probe(1)' style='display:none'></button>"
+        " <button id='m500-btn' onclick='m500()' style='display:none'>" N_("Save to EEPROM (M500)") "</button>"
         " <span id='probe-status'></span>"
+        "<div id='eeprom' style='display:none;margin-top:6px;font-size:14px'></div>"
 
         "<div id='verdict' class='verdict'></div>"
         "<div id='mesh-stats'></div>"
@@ -1223,7 +1303,7 @@ static const char BL_PAGE[] =
         "el.innerHTML=h}"
 
         /* Render mesh grid + stats */
-        "function renderMesh(m){m=withXY(m);"
+        "function renderMesh(m){eeprom(m);m=withXY(m);"
         "$('bedmap').innerHTML='';$('screws-xy').innerHTML='';$('verdict').innerHTML='';"
         "if(!m||!m.gx){$('mesh-box').innerHTML='<p class=\"hint\">" N_("No mesh data") "</p>';$('mesh-stats').innerHTML='';return}"
         "var g=m.gx,r=m.gy,d=m.d;"
@@ -1251,9 +1331,20 @@ static const char BL_PAGE[] =
         "+fixedTilt(m).toFixed(1)+' " N_("mm. No screw changes that, so there is nothing to turn yet: check what carries the bed "
         "(wheels and their eccentric nuts, the carriage) and probe again.") "</p>';else screwTable(m,plan)}"
 
+        /* Marlin: whether an M500 was seen after the last mesh (the printer's
+           EEPROM itself cannot be read without overwriting what is in RAM) */
+        "function eeprom(m){var e=$('eeprom'),b=$('m500-btn');"
+        "if(cfg.klipper||!m||!m.gx||m.ts<(meshList[0]||0)){e.style.display=b.style.display='none';return}"
+        "e.style.display='';b.style.display=m.sv?'none':'';"
+        "if(m.sv){e.style.color='#888';e.textContent='\u2713 " N_("Saved to EEPROM") " '+new Date(m.sv*1000).toLocaleString()}"
+        "else{e.style.color='#c62828';e.textContent='\u26a0 " N_("No M500 seen after this mesh: after the power is switched off, the printer goes back to the mesh in its EEPROM.") "'}}"
+        "function m500(){"
+        "fetch('/bedlevel/m500',{method:'POST'}).then(r=>r.json()).then(function(j){"
+        "if(!j.ok){alert(j.err);return}if(curMesh&&j.sv){curMesh.sv=j.sv;eeprom(curMesh)}})}"
+
         /* Probe */
         "var pollId=0;"
-        "function busy(b){$('probe-btn').disabled=b;$('save-btn').disabled=b}"
+        "function busy(b){$('probe-btn').disabled=b;$('save-btn').disabled=b;$('m500-btn').disabled=b}"
         "function probe(save){"
         "if(cfg.klipper&&!confirm(save?'" N_("Probe the bed and save the mesh for printing to profile") " '+cfg.use_mesh+'? "
         N_("Klipper restarts afterwards.") "':'" N_("Heat the bed, home and probe it?") "'))return;"
@@ -1391,6 +1482,8 @@ esp_err_t bedlevel_register_httpd(httpd_handle_t server)
         int n = get_mesh_list(list, BL_CACHE_MAX);
         if (n > 0) {
             load_mesh_file(list[0].path, &s_current_mesh);
+            /* A Marlin mesh: the printer has one to turn on (Klipper prints on its own) */
+            if (s_current_mesh.grid_x > 0 && !s_current_mesh.has_xy) printer_comm_set_bed_mesh(true);
             ESP_LOGI(TAG, "Loaded latest mesh: %dx%d", s_current_mesh.grid_x, s_current_mesh.grid_y);
         }
         free(list);
@@ -1400,6 +1493,7 @@ esp_err_t bedlevel_register_httpd(httpd_handle_t server)
         { .uri = "/bedlevel",        .method = HTTP_GET,  .handler = bedlevel_page_handler },
         { .uri = "/bedlevel/probe",  .method = HTTP_POST, .handler = bedlevel_probe_handler },
         { .uri = "/bedlevel/status", .method = HTTP_GET,  .handler = bedlevel_status_handler },
+        { .uri = "/bedlevel/m500",   .method = HTTP_POST, .handler = bedlevel_m500_handler },
         { .uri = "/bedlevel/meshlist", .method = HTTP_GET, .handler = bedlevel_meshlist_handler },
         { .uri = "/bedlevel/mesh",   .method = HTTP_GET,  .handler = bedlevel_mesh_handler },
         { .uri = "/bedlevel/config", .method = HTTP_GET,  .handler = bedlevel_config_get_handler },
